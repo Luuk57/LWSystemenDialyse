@@ -146,8 +146,8 @@
     }
 
     .ib-waarde {
-      font-size: 0.98rem;
-      font-weight: 600;
+      font-size: 1.02rem;
+      font-weight: 700;
       color: var(--w11-text);
       margin-top: 4px;
       white-space: nowrap;
@@ -164,7 +164,6 @@
       text-overflow: ellipsis;
     }
 
-    /* RIJ ONDER BOVENSTE BALK: 1 BALK LINKS VOOR GEWICHTEN & UF */
     .onder-bovenbalk-rij {
       display: grid;
       grid-template-columns: minmax(260px, 380px) 1fr;
@@ -470,9 +469,8 @@
       margin-bottom: 12px;
     }
 
-    .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 720px) { .rij-2, .rij-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .rij-3 { grid-template-columns: 1fr; } }
 
     button.actie-btn {
       border: none;
@@ -537,21 +535,21 @@
         </div>
 
         <div class="info-blok" onclick="openWerkblad('sessie')">
-          <div class="ib-titel">2. Zorg &amp; Bed</div>
-          <div class="ib-waarde" id="blok2Waarde">-</div>
-          <div class="ib-sub" id="blok2Sub">Verpleging · Kant · Bed</div>
+          <div class="ib-titel">2. UF Ingesteld</div>
+          <div class="ib-waarde" id="blok2Waarde">- L</div>
+          <div class="ib-sub" id="blok2Sub">Grootte UF ingesteld</div>
         </div>
 
         <div class="info-blok" onclick="openWerkblad('sessie')">
-          <div class="ib-titel">3. Gewicht &amp; UF</div>
-          <div class="ib-waarde" id="blok3Waarde">- L</div>
-          <div class="ib-sub" id="blok3Sub">Pre / Post / Droog</div>
+          <div class="ib-titel">3. UF per uur</div>
+          <div class="ib-waarde" id="blok3Waarde">- L/u</div>
+          <div class="ib-sub" id="blok3Sub">UF ingesteld / sessieduur</div>
         </div>
 
         <div class="info-blok" onclick="openWerkblad('sessie')">
-          <div class="ib-titel">4. Medicatie</div>
-          <div class="ib-waarde" id="blok4Waarde">-</div>
-          <div class="ib-sub" id="blok4Sub">Fragmin · Epo · Venofer</div>
+          <div class="ib-titel">4. Al gedaan</div>
+          <div class="ib-waarde" id="blok4Waarde">- L</div>
+          <div class="ib-sub" id="blok4Sub">Verstreken UF / voortgang</div>
         </div>
 
         <div class="info-blok" onclick="openWerkblad('sessie')">
@@ -703,11 +701,11 @@
           </div>
           <div>
             <label for="ufIngesteld">UF ingesteld (L)</label>
-            <input type="text" id="ufIngesteld" placeholder="bijv. 3,5">
+            <input type="text" id="ufIngesteld" placeholder="bijv. 3,5" oninput="verversUfBlokken()">
           </div>
           <div>
             <label for="ufWerkelijk">UF werkelijk (L)</label>
-            <input type="text" id="ufWerkelijk" placeholder="bijv. 3,4">
+            <input type="text" id="ufWerkelijk" placeholder="bijv. 3,4" oninput="verversUfBlokken()">
           </div>
         </div>
 
@@ -755,6 +753,16 @@
     import {
       db, planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
     } from "./firebase-config.js";
+
+    function parseGetal(val) {
+      if (val === null || val === undefined || val === "") return null;
+      const n = Number(String(val).replace(",", "."));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function fmtNl(n, dec = 2) {
+      return n.toFixed(dec).replace(".", ",");
+    }
 
     function werkVolledigBeeldKnopBij() {
       const isVol = Boolean(document.fullscreenElement) || document.body.classList.contains("volledig-beeld-fallback");
@@ -826,7 +834,6 @@
       wijzerGroep.appendChild(tick);
     }
 
-    // LED's buiten tijdsblok zijn zwart (#070709)
     function zetLedKleur(index, stand) {
       const i = ((index % 60) + 60) % 60;
       const item = leds[i];
@@ -854,6 +861,74 @@
 
     let actieveSessieItem = null;
     let actuelePlanning = {};
+    let laatsteSessieData = null;
+
+    window.verversUfBlokken = function() {
+      const invoerIngesteld = parseGetal(document.getElementById("ufIngesteld").value);
+      const invoerWerkelijk = parseGetal(document.getElementById("ufWerkelijk").value);
+
+      const ufIngesteld = invoerIngesteld ?? parseGetal(laatsteSessieData?.ufIngesteld);
+      const ufWerkelijk = invoerWerkelijk ?? parseGetal(laatsteSessieData?.ufWerkelijk);
+
+      let urenDuur = 4;
+      let fractieVerstreken = 0;
+
+      if (actieveSessieItem && actieveSessieItem.startDatumTijd) {
+        const startMs = new Date(actieveSessieItem.startDatumTijd).getTime();
+        const stopMs = actieveSessieItem.stopDatumTijd
+          ? new Date(actieveSessieItem.stopDatumTijd).getTime()
+          : startMs + (actieveSessieItem.type === "Nachtdialyse" ? 7.5 : 4) * 3600000;
+        const totaleMs = Math.max(60000, stopMs - startMs);
+        urenDuur = totaleMs / 3600000;
+        const nuMs = Date.now();
+        fractieVerstreken = nuMs <= startMs ? 0 : Math.min(1, (nuMs - startMs) / totaleMs);
+      } else if (laatsteSessieData?.type === "Nachtdialyse") {
+        urenDuur = 7.5;
+      }
+
+      // 2e blok: grootte van UF ingesteld
+      const b2Waarde = document.getElementById("blok2Waarde");
+      const b2Sub = document.getElementById("blok2Sub");
+      if (ufIngesteld !== null) {
+        b2Waarde.textContent = `${fmtNl(ufIngesteld, 2)} L`;
+        b2Sub.textContent = "Grootte UF ingesteld";
+      } else {
+        b2Waarde.textContent = "- L";
+        b2Sub.textContent = "Vul UF ingesteld in";
+      }
+
+      // 3e blok: UF per uur
+      const b3Waarde = document.getElementById("blok3Waarde");
+      const b3Sub = document.getElementById("blok3Sub");
+      if (ufIngesteld !== null && urenDuur > 0) {
+        const ufPerUur = ufIngesteld / urenDuur;
+        b3Waarde.textContent = `${fmtNl(ufPerUur, 2)} L/u`;
+        b3Sub.textContent = `${fmtNl(ufIngesteld, 2)} L in ${fmtNl(urenDuur, 1)} u`;
+      } else {
+        b3Waarde.textContent = "- L/u";
+        b3Sub.textContent = "UF ingesteld / sessieduur";
+      }
+
+      // 4e blok: hoeveel er al is gedaan
+      const b4Waarde = document.getElementById("blok4Waarde");
+      const b4Sub = document.getElementById("blok4Sub");
+      if (ufWerkelijk !== null) {
+        const pct = ufIngesteld && ufIngesteld > 0 ? Math.min(100, Math.round((ufWerkelijk / ufIngesteld) * 100)) : null;
+        b4Waarde.textContent = `${fmtNl(ufWerkelijk, 2)} L`;
+        b4Sub.textContent = pct !== null ? `${pct}% van ${fmtNl(ufIngesteld, 2)} L gedaan` : "UF werkelijk gedaan";
+      } else if (ufIngesteld !== null && actieveSessieItem) {
+        const alGedaan = ufIngesteld * fractieVerstreken;
+        const pct = Math.round(fractieVerstreken * 100);
+        b4Waarde.textContent = `${fmtNl(alGedaan, 2)} L`;
+        b4Sub.textContent = `${pct}% van ${fmtNl(ufIngesteld, 2)} L gedaan`;
+      } else if (ufIngesteld !== null) {
+        b4Waarde.textContent = "0,00 L";
+        b4Sub.textContent = `0% van ${fmtNl(ufIngesteld, 2)} L gedaan`;
+      } else {
+        b4Waarde.textContent = "- L";
+        b4Sub.textContent = "Nog geen UF-voortgang";
+      }
+    };
 
     function formatCountdown(ms) {
       const totaalSec = Math.max(0, Math.floor(ms / 1000));
@@ -881,9 +956,10 @@
         cdLabelEl.textContent = "Countdown tot eindtijd";
         cdVensterEl.textContent = "Geen start/eindtijd actief";
         statusEl.textContent = "Geen actieve sessie";
-        subEl.textContent = "LED's buiten tijdsblok zijn zwart";
+        subEl.textContent = "LED's binnen tijdsblok zijn geel, veranderen in groen bij verloop, buiten tijdsblok zwart";
         document.getElementById("blok1Waarde").textContent = "Geen sessie";
         document.getElementById("blok1Sub").textContent = "Klik voor planning";
+        window.verversUfBlokken();
         return;
       }
 
@@ -924,6 +1000,7 @@
         cdLabelEl.textContent = "Start over";
         statusEl.textContent = `Sessie-LED's geel (${startTijdStr} – ${stopTijdStr})`;
         subEl.textContent = "LED's buiten tijdsblok zijn zwart";
+        window.verversUfBlokken();
         return;
       }
 
@@ -933,6 +1010,7 @@
       cdLabelEl.textContent = resterendMs > 0 ? "Resterende tijd tot eind" : "Sessie voltooid";
       statusEl.textContent = `${aantalGroen} van ${aantalSessieLeds} gele sessie-LED's groen`;
       subEl.textContent = `Loopt van ${startTijdStr} tot ${stopTijdStr}`;
+      window.verversUfBlokken();
     }
 
     setInterval(updateSessieKlokEnLeds, 1000);
@@ -1026,6 +1104,7 @@
     window.sluitWerkblad = () => {
       document.getElementById("werkbladScherm").classList.remove("actief");
       document.getElementById("klokScherm").style.display = "flex";
+      window.verversUfBlokken();
     };
 
     window.herberekenPlanStop = () => {
@@ -1103,6 +1182,7 @@
       document.getElementById("ufWerkelijk").value = "";
       document.getElementById("verslagVeld").value = "";
       window.updateUf();
+      window.verversUfBlokken();
       melding.style.color = "#4ade80";
       melding.textContent = "Opgeslagen.";
       setTimeout(() => { melding.textContent = ""; }, 2000);
@@ -1149,26 +1229,19 @@
       const rijen = Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.timestamp - a.timestamp);
       if (rijen.length) {
         const laatste = rijen[0];
+        laatsteSessieData = laatste;
         const ufStr = `${String(laatste.ufAdvies ?? "-").replace(".", ",")} L`;
         document.getElementById("klokLaatsteUf").textContent = `Laatste UF-advies: ${ufStr}`;
         document.getElementById("balkGewichtUfBadge").textContent = `UF ${ufStr}`;
         document.getElementById("balkGewichtUfSub").textContent =
           `Pre ${laatste.preGewicht ?? "-"} · Post ${laatste.postGewicht ?? "-"} · Droog ${laatste.droogGewicht ?? leesDroog()} kg`;
 
-        document.getElementById("blok2Waarde").textContent = [laatste.verpleging, laatste.kant, laatste.bed].filter(Boolean).join(" · ") || "-";
-        document.getElementById("blok2Sub").textContent = laatste.machine || "Machine niet ingevuld";
-
-        document.getElementById("blok3Waarde").textContent = ufStr;
-        document.getElementById("blok3Sub").textContent = `Pre ${laatste.preGewicht ?? "-"} · Post ${laatste.postGewicht ?? "-"} · Droog ${laatste.droogGewicht ?? leesDroog()}`;
-
-        const med = [laatste.fragmin2500, laatste.fragmin5000, laatste.epo, laatste.venofer].filter(Boolean).join(" · ");
-        document.getElementById("blok4Waarde").textContent = med || "Geen invoer";
-
         const shunt = [laatste.shuntflowMeting, laatste.shuntflowResultaat].filter(Boolean).join(" · ");
         document.getElementById("blok5Waarde").textContent = shunt || "Geen meting";
 
         document.getElementById("blok6Waarde").textContent = laatste.verslag || "Geen verslag";
       }
+      window.verversUfBlokken();
 
       const body = document.getElementById("overzichtBody");
       body.innerHTML = rijen.length
