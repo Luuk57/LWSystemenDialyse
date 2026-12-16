@@ -30,30 +30,161 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.08), transparent 48%),
+        radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.08), transparent 48%),
         radial-gradient(circle at 15% 12%, rgba(0, 103, 192, 0.18), transparent 42%),
         var(--w11-bg);
       color: var(--w11-text);
       padding: 18px;
     }
 
+    body.volledig-beeld-fallback {
+      padding: 0;
+    }
+
+    body.volledig-beeld-fallback #klokScherm,
+    body.volledig-beeld-fallback #werkbladScherm {
+      max-width: 100%;
+      min-height: 100vh;
+      border-radius: 0;
+    }
+
     #klokScherm {
-      max-width: 1360px;
+      max-width: 1380px;
       min-height: calc(100vh - 36px);
       margin: 0 auto;
       background: var(--w11-layer);
       border: 1px solid var(--w11-border-strong);
       border-radius: 16px;
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 1fr minmax(350px, 520px) 1fr;
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       gap: 20px;
-      align-items: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
+    /* BOVENSTE BALK MET VOLLEDIG-BEELDKNOP LINKS + BLOKKEN BOVEN DE KLOK */
+    .boven-balk {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (max-width: 980px) {
+      .boven-balk {
+        flex-direction: column;
+      }
+    }
+
+    .btn-volledig-beeld {
+      flex: 0 0 auto;
+      min-width: 64px;
+      padding: 10px 14px;
+      border-radius: var(--w11-radius);
+      border: 1px solid var(--w11-border-strong);
+      background: var(--w11-card);
+      color: var(--w11-led-yellow);
+      font-size: 1.35rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-volledig-beeld:hover {
+      border-color: var(--w11-led-yellow);
+      background: #2a2a31;
+    }
+
+    .btn-volledig-beeld:active {
+      transform: scale(0.98);
+    }
+
+    .btn-volledig-beeld span.vb-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--w11-muted);
+    }
+
+    .boven-blokken {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 1220px) {
+      .boven-blokken {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .boven-blokken {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .info-blok {
+      background: var(--w11-card);
+      border: 1px solid var(--w11-border);
+      border-top: 3px solid var(--w11-led-yellow);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .info-blok:hover {
+      border-color: var(--w11-led-yellow);
+      transform: translateY(-1px);
+    }
+
+    .ib-titel {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--w11-muted);
+    }
+
+    .ib-waarde {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--w11-text);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ib-sub {
+      font-size: 0.76rem;
+      color: var(--w11-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* HOOFDGEBIED MET KLOK IN HET MIDDEN */
+    .hoofd-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr minmax(340px, 490px) 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
     @media (max-width: 1060px) {
-      #klokScherm {
+      .hoofd-grid {
         grid-template-columns: 1fr;
         justify-items: center;
       }
@@ -79,7 +210,7 @@
     }
 
     .klok-omlijsting {
-      width: min(78vw, 490px);
+      width: min(76vw, 465px);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: radial-gradient(circle at center, #1d1d24 0%, #111115 72%, #0c0c0f 100%);
@@ -99,7 +230,6 @@
       overflow: visible;
     }
 
-    /* DIGITALE COUNTDOWNKLOK IN HET MIDDEN VAN DE KLOK */
     .klok-centrum-overlay {
       position: absolute;
       inset: 0;
@@ -121,7 +251,7 @@
     }
 
     .countdown-tijd {
-      font-size: clamp(1.55rem, 3.6vw, 2.55rem);
+      font-size: clamp(1.55rem, 3.6vw, 2.5rem);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.04em;
@@ -142,11 +272,11 @@
     }
 
     .klok-onder-actie {
-      margin-top: 18px;
+      margin-top: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       text-align: center;
     }
 
@@ -174,13 +304,13 @@
     }
 
     .sessie-klok-status {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 600;
       color: var(--w11-led-yellow);
     }
 
     .sessie-klok-sub {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--w11-muted);
     }
 
@@ -200,13 +330,13 @@
     }
 
     .status-waarde {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 600;
       margin-top: 4px;
     }
 
     .status-sub {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: #d4d4d8;
       margin-top: 2px;
     }
@@ -241,6 +371,7 @@
     .tk-titel { font-size: 1.02rem; font-weight: 600; }
     .tk-sub { font-size: 0.8rem; color: var(--w11-muted); }
 
+    /* WERKBLAD */
     #werkbladScherm {
       display: none;
       max-width: 1280px;
@@ -295,8 +426,9 @@
       margin-bottom: 12px;
     }
 
+    .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 720px) { .rij-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .rij-2, .rij-3 { grid-template-columns: 1fr; } }
 
     button.actie-btn {
       border: none;
@@ -340,71 +472,122 @@
 <body>
 
   <div id="klokScherm">
-    <!-- LINKERZIJDE -->
-    <div class="zij-links">
-      <div class="status-banner">
-        <div class="status-label">Sessie / Planning</div>
-        <div class="status-waarde" id="klokVolgendeSessie">Geen geplande sessie</div>
-        <div class="status-sub" id="klokVolgendeDetail">Klik op Start onder de klok of open Planning</div>
-      </div>
+    <!-- BOVENSTE BALK: VOLLEDIG-BEELDKNOP LINKS + BLOKKEN BOVEN DE KLOK -->
+    <div class="boven-balk">
+      <button
+        type="button"
+        class="btn-volledig-beeld"
+        id="volledigBeeldKnop"
+        title="Volledig beeld"
+        onclick="wisselVolledigBeeld()"
+      >
+        <span id="volledigBeeldTeken">&#x26F6;</span>
+        <span class="vb-label" id="volledigBeeldLabel">Volledig</span>
+      </button>
 
-      <div class="status-banner">
-        <div class="status-label">Drooggewicht &amp; UF-advies</div>
-        <div class="status-waarde" id="klokDroogGewicht">118 kg</div>
-        <div class="status-sub" id="klokLaatsteUf">Laatste UF-advies: - L</div>
+      <div class="boven-blokken">
+        <div class="info-blok" onclick="openWerkblad('planning')">
+          <div class="ib-titel">1. Sessie &amp; Tijd</div>
+          <div class="ib-waarde" id="blok1Waarde">Geen sessie</div>
+          <div class="ib-sub" id="blok1Sub">Klik voor planning</div>
+        </div>
+
+        <div class="info-blok" onclick="openWerkblad('sessie')">
+          <div class="ib-titel">2. Zorg &amp; Bed</div>
+          <div class="ib-waarde" id="blok2Waarde">-</div>
+          <div class="ib-sub" id="blok2Sub">Verpleging · Kant · Bed</div>
+        </div>
+
+        <div class="info-blok" onclick="openWerkblad('sessie')">
+          <div class="ib-titel">3. Gewicht &amp; UF</div>
+          <div class="ib-waarde" id="blok3Waarde">- L</div>
+          <div class="ib-sub" id="blok3Sub">Pre / Post / Droog</div>
+        </div>
+
+        <div class="info-blok" onclick="openWerkblad('sessie')">
+          <div class="ib-titel">4. Medicatie</div>
+          <div class="ib-waarde" id="blok4Waarde">-</div>
+          <div class="ib-sub" id="blok4Sub">Fragmin · Epo · Venofer</div>
+        </div>
+
+        <div class="info-blok" onclick="openWerkblad('sessie')">
+          <div class="ib-titel">5. Shuntflow</div>
+          <div class="ib-waarde" id="blok5Waarde">-</div>
+          <div class="ib-sub" id="blok5Sub">Meting &amp; resultaat</div>
+        </div>
+
+        <div class="info-blok" onclick="openWerkblad('sessie')">
+          <div class="ib-titel">6. Verslag</div>
+          <div class="ib-waarde" id="blok6Waarde">-</div>
+          <div class="ib-sub" id="blok6Sub">Sessie-aantekeningen</div>
+        </div>
       </div>
     </div>
 
-    <!-- MIDDEN: KLOK MET SESSIE-LED'S & DIGITALE COUNTDOWN IN HET MIDDEN -->
-    <div class="klok-midden">
-      <div class="klok-omlijsting">
-        <svg class="klok-svg" viewBox="0 0 440 440" aria-label="Analoge LED-klok voor sessietijd">
-          <g id="ledRingGroep"></g>
-          <g id="wijzerplaatGroep"></g>
+    <!-- HOOFDGEBIED MET KLOK IN HET MIDDEN -->
+    <div class="hoofd-grid">
+      <div class="zij-links">
+        <div class="status-banner">
+          <div class="status-label">Sessie / Planning</div>
+          <div class="status-waarde" id="klokVolgendeSessie">Geen geplande sessie</div>
+          <div class="status-sub" id="klokVolgendeDetail">Klik op Start onder de klok of open Planning</div>
+        </div>
 
-          <!-- Uurwijzer: zichtbaar zodra de sessie loopt, verspringt elke minuut tot stoptijd -->
-          <line id="uurWijzer" x1="220" y1="220" x2="220" y2="112"
-            stroke="#ffffff" stroke-width="8" stroke-linecap="round"
-            style="display:none; filter: drop-shadow(0 0 6px rgba(255,255,255,0.5));" />
-
-          <circle id="uurDop" cx="220" cy="220" r="9"
-            fill="#22c55e" stroke="#141418" stroke-width="2.5"
-            style="display:none;" />
-        </svg>
-
-        <div class="klok-centrum-overlay">
-          <div class="countdown-label" id="countdownLabel">Countdown tot stop</div>
-          <div class="countdown-tijd" id="countdownTijd">--:--:--</div>
-          <div class="countdown-venster" id="countdownVenster">Geen tijdvak actief</div>
+        <div class="status-banner">
+          <div class="status-label">Drooggewicht &amp; UF-advies</div>
+          <div class="status-waarde" id="klokDroogGewicht">118 kg</div>
+          <div class="status-sub" id="klokLaatsteUf">Laatste UF-advies: - L</div>
         </div>
       </div>
 
-      <div class="klok-onder-actie">
-        <button class="btn-start-groot" id="klokStartKnop" onclick="toggleSessieKlok()">Start</button>
-        <div class="sessie-klok-status" id="sessieKlokStatus">Wacht op actieve sessie</div>
-        <div class="sessie-klok-sub" id="sessieKlokSub">Alleen LED's binnen het sessietijdvak zijn geel en kleuren groen bij verloop</div>
-      </div>
-    </div>
+      <div class="klok-midden">
+        <div class="klok-omlijsting">
+          <svg class="klok-svg" viewBox="0 0 440 440" aria-label="Analoge LED-klok voor sessietijd">
+            <g id="ledRingGroep"></g>
+            <g id="wijzerplaatGroep"></g>
 
-    <!-- RECHTERZIJDE -->
-    <div class="zij-rechts">
-      <div class="tegel-knoppen">
-        <button class="w11-tegel-knop" onclick="openWerkblad('planning')">
-          <span class="tk-titel">Planning</span>
-          <span class="tk-sub">Type &amp; tijden</span>
-        </button>
-        <button class="w11-tegel-knop" onclick="openWerkblad('sessie')">
-          <span class="tk-titel">Sessie invullen</span>
-          <span class="tk-sub">Gewicht, UF &amp; verslag</span>
-        </button>
-        <button class="w11-tegel-knop" onclick="openWerkblad('overzicht')">
-          <span class="tk-titel">Overzicht</span>
-          <span class="tk-sub">Ingevulde sessies</span>
-        </button>
-        <button class="w11-tegel-knop" onclick="openWerkblad('instellingen')">
-          <span class="tk-titel">Instellingen</span>
-          <span class="tk-sub">Drooggewicht = 118 kg</span>
-        </button>
+            <line id="uurWijzer" x1="220" y1="220" x2="220" y2="112"
+              stroke="#ffffff" stroke-width="8" stroke-linecap="round"
+              style="display:none; filter: drop-shadow(0 0 6px rgba(255,255,255,0.5));" />
+
+            <circle id="uurDop" cx="220" cy="220" r="9"
+              fill="#22c55e" stroke="#141418" stroke-width="2.5"
+              style="display:none;" />
+          </svg>
+
+          <div class="klok-centrum-overlay">
+            <div class="countdown-label" id="countdownLabel">Countdown tot stop</div>
+            <div class="countdown-tijd" id="countdownTijd">--:--:--</div>
+            <div class="countdown-venster" id="countdownVenster">Geen tijdvak actief</div>
+          </div>
+        </div>
+
+        <div class="klok-onder-actie">
+          <button class="btn-start-groot" id="klokStartKnop" onclick="toggleSessieKlok()">Start</button>
+          <div class="sessie-klok-status" id="sessieKlokStatus">Geen actieve sessie</div>
+          <div class="sessie-klok-sub" id="sessieKlokSub">Alleen LED's binnen het sessietijdvak zijn geel en kleuren groen bij verloop</div>
+        </div>
+      </div>
+
+      <div class="zij-rechts">
+        <div class="tegel-knoppen">
+          <button class="w11-tegel-knop" onclick="openWerkblad('planning')">
+            <span class="tk-titel">Planning</span>
+            <span class="tk-sub">Type &amp; tijden</span>
+          </button>
+          <button class="w11-tegel-knop" onclick="openWerkblad('sessie')">
+            <span class="tk-titel">Sessie invullen</span>
+            <span class="tk-sub">Gewicht, UF &amp; verslag</span>
+          </button>
+          <button class="w11-tegel-knop" onclick="openWerkblad('overzicht')">
+            <span class="tk-titel">Overzicht</span>
+            <span class="tk-sub">Ingevulde sessies</span>
+          </button>
+          <button class="w11-tegel-knop" onclick="openWerkblad('instellingen')">
+            <span class="tk-titel">Instellingen</span>
+            <span class="tk-sub">Drooggewicht = 118 kg</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -413,7 +596,10 @@
   <div id="werkbladScherm">
     <div class="werkblad-kop">
       <h1 class="werkblad-titel" id="werkbladTitel">Planning</h1>
-      <button class="actie-btn btn-klok" onclick="sluitWerkblad()">&larr; Terug naar klok</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="actie-btn btn-klok" onclick="wisselVolledigBeeld()">&#x26F6; Volledig beeld</button>
+        <button type="button" class="actie-btn btn-klok" onclick="sluitWerkblad()">&larr; Terug naar klok</button>
+      </div>
     </div>
 
     <section class="sectie" id="sectie-planning">
@@ -435,7 +621,7 @@
             <input type="datetime-local" id="planStopDT">
           </div>
         </div>
-        <button class="actie-btn btn-blauw" onclick="voegPlanningToe()">In planning zetten</button>
+        <button type="button" class="actie-btn btn-blauw" onclick="voegPlanningToe()">In planning zetten</button>
         <div class="melding" id="planMelding"></div>
       </div>
 
@@ -466,7 +652,7 @@
         <textarea id="verslagVeld" placeholder="Verslag van de sessie..."></textarea>
 
         <div style="margin-top:12px;">
-          <button class="actie-btn btn-groen" onclick="slaSessieOp()">Sessie opslaan</button>
+          <button type="button" class="actie-btn btn-groen" onclick="slaSessieOp()">Sessie opslaan</button>
         </div>
         <div class="melding" id="sessieMelding"></div>
       </div>
@@ -496,7 +682,7 @@
       <div class="w11-kaart" style="max-width:540px;">
         <label for="instDroog">Droog gewicht (kg) — standaard 118</label>
         <input type="number" step="0.1" id="instDroog" value="118">
-        <button class="actie-btn btn-blauw" onclick="slaDroogGewichtOp()">Droog gewicht opslaan</button>
+        <button type="button" class="actie-btn btn-blauw" onclick="slaDroogGewichtOp()">Droog gewicht opslaan</button>
         <div class="melding" id="instMelding"></div>
       </div>
     </section>
@@ -507,6 +693,31 @@
       db, planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
     } from "./firebase-config.js";
 
+    // Volledig beeld toggle (links bovenaan)
+    function werkVolledigBeeldKnopBij() {
+      const isVol = Boolean(document.fullscreenElement) || document.body.classList.contains("volledig-beeld-fallback");
+      document.getElementById("volledigBeeldTeken").innerHTML = isVol ? "&#x2715;" : "&#x26F6;";
+      document.getElementById("volledigBeeldLabel").textContent = isVol ? "Sluit" : "Volledig";
+    }
+
+    window.wisselVolledigBeeld = async function() {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          document.body.classList.remove("volledig-beeld-fallback");
+        } else if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          document.body.classList.toggle("volledig-beeld-fallback");
+        }
+      } catch (_) {
+        document.body.classList.toggle("volledig-beeld-fallback");
+      }
+      werkVolledigBeeldKnopBij();
+    };
+
+    document.addEventListener("fullscreenchange", werkVolledigBeeldKnopBij);
+
     const cx = 220;
     const cy = 220;
     const ledStraal = 194;
@@ -514,7 +725,6 @@
     const wijzerGroep = document.getElementById("wijzerplaatGroep");
     const leds = [];
 
-    // Bouw 60 LED's rondom
     for (let i = 0; i < 60; i++) {
       const hoekRad = ((i * 6) - 90) * (Math.PI / 180);
       const isUur = i % 5 === 0;
@@ -537,7 +747,6 @@
       leds.push({ el: led, isUur });
     }
 
-    // Subtiele uurstreepjes binnen de LED-ring
     for (let h = 0; h < 12; h++) {
       const rad = ((h * 30) - 90) * (Math.PI / 180);
       const x1 = cx + 152 * Math.cos(rad);
@@ -626,7 +835,9 @@
         cdLabelEl.textContent = "Countdown tot stop";
         cdVensterEl.textContent = "Geen tijdvak actief";
         statusEl.textContent = "Geen actieve sessie";
-        subEl.textContent = "Druk op Start om een sessie te starten";
+        subEl.textContent = "Alleen LED's binnen het sessietijdvak zijn geel en kleuren groen bij verloop";
+        document.getElementById("blok1Waarde").textContent = "Geen sessie";
+        document.getElementById("blok1Sub").textContent = "Klik voor planning";
         return;
       }
 
@@ -640,13 +851,13 @@
       const startTijdStr = new Date(startMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
       const stopTijdStr = new Date(stopMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
       cdVensterEl.textContent = `Tijdvak ${startTijdStr} – ${stopTijdStr}`;
+      document.getElementById("blok1Waarde").textContent = `${startTijdStr} – ${stopTijdStr}`;
+      document.getElementById("blok1Sub").textContent = `${actieveSessieItem.type || "Sessie"} · ${actieveSessieItem.status || "Gepland"}`;
 
-      // Bepaal welke van de 60 LED's bij dit sessietijdvak horen
       const totaalMinuten = Math.max(1, Math.round(totaleDuurMs / 60000));
       const aantalSessiesLeds = Math.min(60, Math.max(1, totaalMinuten));
       const startLedIndex = new Date(startMs).getMinutes();
 
-      // Bereken hoeveel LED's al naar groen zijn versprongen op basis van verstreken tijd
       const verstrekenMs = Math.max(0, Math.min(totaleDuurMs, nuMs - startMs));
       const fractieVerstreken = nuMs < startMs ? 0 : verstrekenMs / totaleDuurMs;
       const aantalGroen = nuMs >= stopMs
@@ -654,8 +865,7 @@
         : Math.min(aantalSessiesLeds, Math.floor(fractieVerstreken * aantalSessiesLeds));
 
       for (let k = 0; k < aantalSessiesLeds; k++) {
-        const ledIdx = startLedIndex + k;
-        zetLedKleur(ledIdx, k < aantalGroen ? "groen" : "geel");
+        zetLedKleur(startLedIndex + k, k < aantalGroen ? "groen" : "geel");
       }
 
       knopEl.textContent = "Stop sessie";
@@ -672,12 +882,9 @@
         return;
       }
 
-      // Sessie is gestart: uurwijzer verspringt elke minuut tot stoptijd
       const effectieveMs = Math.min(nuMs, stopMs);
       const verstrekenMinuten = Math.max(0, Math.floor((effectieveMs - startMs) / 60000));
-      const huidigeWijzerTijd = new Date(startMs + verstrekenMinuten * 60000);
-
-      zetUurWijzerOpTijdstip(huidigeWijzerTijd);
+      zetUurWijzerOpTijdstip(new Date(startMs + verstrekenMinuten * 60000));
       wijzer.style.display = "block";
       dop.style.display = "block";
 
@@ -685,9 +892,8 @@
       cdEl.textContent = formatCountdown(resterendMs);
       cdEl.classList.add("actief");
       cdLabelEl.textContent = resterendMs > 0 ? "Resterende tijd tot stop" : "Sessie voltooid";
-
       statusEl.textContent = `${aantalGroen} van ${aantalSessiesLeds} sessie-LED's groen`;
-      subEl.textContent = `Uurwijzer op stap ${verstrekenMinuten} min · Stop om ${stopTijdStr}`;
+      subEl.textContent = `Uurwijzer verspringt elke minuut tot ${stopTijdStr}`;
     }
 
     setInterval(updateSessieKlokEnLeds, 1000);
@@ -780,7 +986,7 @@
 
     window.sluitWerkblad = () => {
       document.getElementById("werkbladScherm").classList.remove("actief");
-      document.getElementById("klokScherm").style.display = "grid";
+      document.getElementById("klokScherm").style.display = "flex";
     };
 
     window.herberekenPlanStop = () => {
@@ -884,8 +1090,8 @@
                 <span style="margin-left:8px;color:#facc15;font-size:0.82rem;">[${p.status || "Gepland"}]</span>
               </div>
               <div style="display:flex;gap:6px;">
-                <button class="actie-btn btn-geel" onclick="startSessieNu('${p.id}', '${p.type}', '${p.stopDatumTijd || ""}')">Start</button>
-                <button class="actie-btn btn-rood" onclick="verwijderPlanning('${p.id}')">Wis</button>
+                <button type="button" class="actie-btn btn-geel" onclick="startSessieNu('${p.id}', '${p.type}', '${p.stopDatumTijd || ""}')">Start</button>
+                <button type="button" class="actie-btn btn-rood" onclick="verwijderPlanning('${p.id}')">Wis</button>
               </div>
             </div>
           `).join("")
@@ -896,8 +1102,25 @@
       const val = snap.val() || {};
       const rijen = Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.timestamp - a.timestamp);
       if (rijen.length) {
-        document.getElementById("klokLaatsteUf").textContent = `Laatste UF-advies: ${String(rijen[0].ufAdvies).replace(".", ",")} L`;
+        const laatste = rijen[0];
+        const ufStr = `${String(laatste.ufAdvies ?? "-").replace(".", ",")} L`;
+        document.getElementById("klokLaatsteUf").textContent = `Laatste UF-advies: ${ufStr}`;
+
+        document.getElementById("blok2Waarde").textContent = [laatste.verpleging, laatste.kant, laatste.bed].filter(Boolean).join(" · ") || "-";
+        document.getElementById("blok2Sub").textContent = laatste.machine || "Machine niet ingevuld";
+
+        document.getElementById("blok3Waarde").textContent = ufStr;
+        document.getElementById("blok3Sub").textContent = `Pre ${laatste.preGewicht ?? "-"} · Post ${laatste.postGewicht ?? "-"} · Droog ${laatste.droogGewicht ?? leesDroog()}`;
+
+        const med = [laatste.fragmin2500, laatste.fragmin5000, laatste.epo, laatste.venofer].filter(Boolean).join(" · ");
+        document.getElementById("blok4Waarde").textContent = med || "Geen invoer";
+
+        const shunt = [laatste.shuntflowMeting, laatste.shuntflowResultaat].filter(Boolean).join(" · ");
+        document.getElementById("blok5Waarde").textContent = shunt || "Geen meting";
+
+        document.getElementById("blok6Waarde").textContent = laatste.verslag || "Geen verslag";
       }
+
       const body = document.getElementById("overzichtBody");
       body.innerHTML = rijen.length
         ? rijen.map(r => `
@@ -907,7 +1130,7 @@
               <td>${r.preGewicht ?? "-"} / ${r.droogGewicht ?? leesDroog()} kg</td>
               <td>${String(r.ufAdvies ?? "-").replace(".", ",")} L</td>
               <td>${r.verslag || "-"}</td>
-              <td><button class="actie-btn btn-rood" onclick="verwijderSessie('${r.id}')">Wis</button></td>
+              <td><button type="button" class="actie-btn btn-rood" onclick="verwijderSessie('${r.id}')">Wis</button></td>
             </tr>
           `).join("")
         : `<tr><td colspan="6">Nog geen sessies.</td></tr>`;
