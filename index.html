@@ -3,71 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dialyse Systeem — L. Wagt</title>
+  <title>Start — Dialyse Systeem</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
+      background: #1d1d1d;
+      color: #ffffff;
+      padding: 36px 24px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      padding: 20px;
-      background: #0b1120;
-      color: #f8fafc;
     }
-    .kader {
+    .start-wrap {
+      max-width: 780px;
       width: 100%;
-      max-width: 540px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      padding: 28px;
-      text-align: center;
+      margin: 0 auto;
     }
-    h1 { margin: 0 0 8px 0; font-size: 1.6rem; }
-    p { margin: 0 0 24px 0; color: #94a3b8; }
-    .knoppen {
+    .start-kop {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-weight: 300;
+      font-size: 2.6rem;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    .gebruiker {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: #cccccc;
+    }
+    .metro-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
     }
-    @media (min-width: 600px) {
-      .knoppen { grid-template-columns: 1fr 1fr; }
-    }
-    a.keuze {
-      display: block;
+    a.live-tegel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 160px;
+      padding: 18px;
       text-decoration: none;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 2px solid #3b82f6;
-      border-radius: 14px;
-      padding: 24px 16px;
-      font-size: 1.2rem;
-      font-weight: bold;
+      color: #ffffff;
+      border: 2px solid transparent;
+      transition: transform 0.1s ease, border-color 0.1s ease;
     }
-    a.keuze small {
-      display: block;
+    a.live-tegel:hover {
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    a.live-tegel:active {
+      transform: scale(0.98);
+    }
+    .tegel-blauw { background: #0078d7; }
+    .tegel-groen { background: #107c10; }
+    .tegel-titel {
+      font-size: 1.45rem;
+      font-weight: 400;
+    }
+    .tegel-sub {
+      font-size: 0.92rem;
+      opacity: 0.9;
       margin-top: 6px;
-      font-size: 0.9rem;
-      font-weight: normal;
-      color: #94a3b8;
     }
-    a.keuze:hover { background: #1d4ed8; }
+    .tegel-voet {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      opacity: 0.85;
+    }
   </style>
 </head>
 <body>
-  <div class="kader">
-    <h1>Dialyse Systeem</h1>
-    <p>Kies jouw weergave</p>
-    <div class="knoppen">
-      <a class="keuze" href="./telefoon.html">
-        Telefoon
-        <small>Kies uit planning &amp; simpel invullen</small>
+  <div class="start-wrap">
+    <div class="start-kop">
+      <h1>Start</h1>
+      <div class="gebruiker">L. Wagt — Dialyse</div>
+    </div>
+
+    <div class="metro-grid">
+      <a class="live-tegel tegel-blauw" href="./tablet.html">
+        <div>
+          <div class="tegel-titel">Tablet / PC</div>
+          <div class="tegel-sub">Hoofdstukken: Planning &amp; Herhaling, Sessie invullen en Overzicht</div>
+        </div>
+        <div class="tegel-voet">Open werkblad &rarr;</div>
       </a>
-      <a class="keuze" href="./tablet.html">
-        Tablet / PC
-        <small>Planning, tijdens sessie &amp; overzicht</small>
+
+      <a class="live-tegel tegel-groen" href="./telefoon.html">
+        <div>
+          <div class="tegel-titel">Telefoon</div>
+          <div class="tegel-sub">Kies sessie uit planning &amp; simpel invullen onderweg</div>
+        </div>
+        <div class="tegel-voet">Open mobiele tegels &rarr;</div>
       </a>
     </div>
   </div>
