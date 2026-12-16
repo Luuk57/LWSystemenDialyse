@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dialyse — Tablet / PC (Windows 8 Stijl)</title>
+  <title>Dialyse — Windows 10 Live Tegels (Tablet / PC)</title>
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      background: #1d1d1d;
+      background: #1a1a1a;
       color: #ffffff;
-      padding: 20px 26px 40px 26px;
+      padding: 20px 24px 42px 24px;
     }
     .wrap { max-width: 1280px; margin: 0 auto; }
 
-    /* Windows 8 Header */
+    /* Windows 10 Bovenbalk */
     header {
       display: flex;
       justify-content: space-between;
@@ -24,96 +24,135 @@
       gap: 12px;
     }
     h1 {
-      font-weight: 300;
-      font-size: 2.3rem;
+      font-weight: 400;
+      font-size: 1.9rem;
       margin: 0;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.3px;
     }
-    .top-links { display: flex; gap: 10px; }
-    a.metro-link {
+    .sub-kop {
+      font-size: 0.88rem;
+      color: #b3b3b3;
+    }
+    .top-links { display: flex; gap: 8px; }
+    a.w10-link {
       text-decoration: none;
       color: #ffffff;
-      background: #2d2d2d;
-      border: 2px solid #555555;
+      background: #2b2b2b;
+      border: 1px solid #484848;
       padding: 8px 14px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
-    a.metro-link:hover { border-color: #ffffff; }
+    a.w10-link:hover {
+      background: #383838;
+      border-color: #0078d7;
+    }
 
-    /* Windows 8 Live Tegel Navigatie (Hoofdstukken) */
-    .tegel-balk {
+    /* Windows 10 Live Tegels */
+    .live-balk {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 24px;
     }
-    @media (max-width: 860px) {
-      .tegel-balk { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 900px) {
+      .live-balk { grid-template-columns: repeat(2, 1fr); }
     }
-    .hoofdstuk-tegel {
+    .live-tegel {
+      position: relative;
+      height: 124px;
       padding: 14px 16px;
-      min-height: 112px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      border: 3px solid transparent;
+      border: 2px solid transparent;
+      overflow: hidden;
       user-select: none;
     }
-    .hoofdstuk-tegel.actief {
-      border-color: #ffffff;
+    .live-tegel:hover { border-color: rgba(255, 255, 255, 0.55); }
+    .live-tegel.actief { border-color: #ffffff; }
+
+    .lt-blauw  { background: #0078d7; }
+    .lt-groen  { background: #107c10; }
+    .lt-paars  { background: #5c2d91; }
+    .lt-donker { background: #2b2b2b; cursor: default; }
+
+    .lt-slide {
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    .t-planning { background: #0078d7; }
-    .t-sessie   { background: #107c10; }
-    .t-overzicht{ background: #5c2d91; }
-    .t-status   { background: #2d2d2d; cursor: default; }
+    .lt-slide.verborgen {
+      display: none;
+    }
+    .lt-groot {
+      font-size: 2rem;
+      font-weight: 300;
+      line-height: 1.1;
+    }
+    .lt-tekst {
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .lt-voet {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .live-bol {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #ffffff;
+      margin-right: 5px;
+    }
 
-    .tegel-getal { font-size: 1.9rem; font-weight: 300; }
-    .tegel-naam  { font-size: 0.98rem; font-weight: 600; }
-    .tegel-detail{ font-size: 0.82rem; opacity: 0.9; }
-
-    /* Hoofdstuk Panels */
+    /* Hoofdstukken */
     .hoofdstuk { display: none; }
     .hoofdstuk.zichtbaar { display: block; }
 
-    .hoofdstuk-titel {
-      font-weight: 300;
-      font-size: 1.75rem;
+    .hoofdstuk-kop {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 400;
+      font-size: 1.35rem;
       margin: 0 0 14px 0;
-      padding-bottom: 6px;
-      border-bottom: 2px solid #333333;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #383838;
+      color: #f3f3f3;
     }
 
-    .metro-2kol {
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
-      gap: 18px;
+      gap: 16px;
     }
     @media (max-width: 900px) {
-      .metro-2kol { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
 
-    .metro-paneel {
-      background: #252526;
-      border-top: 4px solid #0078d7;
+    .w10-paneel {
+      background: #242424;
+      border: 1px solid #3a3a3a;
+      border-top: 3px solid #0078d7;
       padding: 18px;
     }
-    .metro-paneel.groen { border-top-color: #107c10; }
-    .metro-paneel.paars { border-top-color: #5c2d91; }
+    .w10-paneel.groen { border-top-color: #107c10; }
+    .w10-paneel.paars { border-top-color: #5c2d91; }
 
     label {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       color: #cccccc;
       margin-bottom: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
     }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      font-size: 1rem;
-      border: 2px solid #4a4a4a;
+      font-size: 0.98rem;
+      border: 1px solid #525252;
       background: #141414;
       color: #ffffff;
       margin-bottom: 12px;
@@ -123,89 +162,91 @@
       outline: none;
       border-color: #0078d7;
     }
-    textarea { min-height: 72px; resize: vertical; }
+    textarea { min-height: 70px; resize: vertical; }
 
     .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
     button {
-      padding: 12px 18px;
-      font-size: 0.96rem;
+      padding: 11px 16px;
+      font-size: 0.94rem;
       font-weight: 600;
       border: none;
       border-radius: 0;
       cursor: pointer;
       color: #ffffff;
     }
-    button:active { opacity: 0.85; }
+    button:hover { filter: brightness(1.08); }
+    button:active { filter: brightness(0.92); }
     .btn-blauw { background: #0078d7; width: 100%; }
     .btn-groen { background: #107c10; width: 100%; }
-    .btn-klein-blauw { background: #0078d7; padding: 7px 12px; font-size: 0.85rem; }
-    .btn-klein-rood  { background: #d13438; padding: 7px 12px; font-size: 0.85rem; }
-    .btn-klein-grijs { background: #444444; padding: 7px 12px; font-size: 0.85rem; }
+    .btn-klein-blauw { background: #0078d7; padding: 6px 12px; font-size: 0.84rem; }
+    .btn-klein-rood  { background: #d13438; padding: 6px 12px; font-size: 0.84rem; }
+    .btn-klein-grijs { background: #3f3f3f; padding: 6px 12px; font-size: 0.84rem; }
 
-    .plan-item {
+    .plan-rij {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 11px 12px;
-      background: #181818;
-      border-left: 5px solid #0078d7;
+      padding: 10px 12px;
+      background: #171717;
+      border: 1px solid #333333;
+      border-left: 4px solid #0078d7;
       margin-bottom: 8px;
     }
-    .plan-item.afgerond {
+    .plan-rij.afgerond {
       border-left-color: #107c10;
       opacity: 0.78;
     }
-    .tag {
+    .badge-status {
       display: inline-block;
       padding: 2px 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       background: #0078d7;
       margin-left: 6px;
     }
-    .tag.klaar { background: #107c10; }
+    .badge-status.klaar { background: #107c10; }
 
     .uf-strook {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
+      padding: 13px 15px;
       background: #141414;
-      border-left: 8px solid #107c10;
+      border: 1px solid #383838;
+      border-left: 6px solid #107c10;
       margin-bottom: 14px;
     }
-    .uf-waarde { font-size: 1.7rem; font-weight: 300; }
+    .uf-groot { font-size: 1.65rem; font-weight: 300; }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      background: #252526;
+      background: #242424;
+      border: 1px solid #3a3a3a;
     }
     th, td {
-      padding: 12px 14px;
+      padding: 11px 13px;
       text-align: left;
-      border-bottom: 1px solid #383838;
-      font-size: 0.94rem;
+      border-bottom: 1px solid #363636;
+      font-size: 0.92rem;
     }
     th {
-      background: #141414;
+      background: #151515;
       color: #cccccc;
       font-weight: 600;
-      text-transform: uppercase;
       font-size: 0.82rem;
-      letter-spacing: 0.5px;
     }
-    .uf-blok {
+    .uf-cel {
       display: inline-block;
-      padding: 4px 10px;
+      padding: 3px 9px;
       font-weight: 600;
       color: #ffffff;
     }
     .melding {
       margin-top: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #6bb700;
       min-height: 20px;
     }
@@ -214,53 +255,90 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>Dialyse — Tablet / PC</h1>
+      <div>
+        <h1>Dialyse Systeem</h1>
+        <div class="sub-kop">Windows 10 Live Tegels · Tablet / PC</div>
+      </div>
       <div class="top-links">
-        <a class="metro-link" href="./index.html">Startscherm</a>
-        <a class="metro-link" href="./telefoon.html">Telefoon-tegels</a>
+        <a class="w10-link" href="./index.html">Start</a>
+        <a class="w10-link" href="./telefoon.html">Telefoon</a>
       </div>
     </header>
 
-    <!-- Windows 8 Live Tegels als Hoofdstuk-kiezer -->
-    <div class="tegel-balk">
-      <div class="hoofdstuk-tegel t-planning actief" id="tegel-planning" onclick="toonHoofdstuk('planning')">
-        <div class="tegel-getal" id="liveOpenPlanning">0</div>
-        <div>
-          <div class="tegel-naam">1. Planning</div>
-          <div class="tegel-detail">Inplannen &amp; herhaling</div>
+    <!-- Windows 10 Live Tegels -->
+    <div class="live-balk">
+      <!-- Tegel 1: Planning -->
+      <div class="live-tegel lt-blauw actief" id="tegel-planning" onclick="toonHoofdstuk('planning')">
+        <div class="lt-slide" id="slide-plan-a">
+          <div class="lt-groot" id="liveOpenPlanning">0</div>
+          <div class="lt-tekst">Geplande sessies</div>
+        </div>
+        <div class="lt-slide verborgen" id="slide-plan-b">
+          <div class="lt-tekst" id="liveVolgendePlan">Geen open planning</div>
+          <div style="font-size:0.84rem;opacity:0.9;margin-top:4px;">Klik om te plannen</div>
+        </div>
+        <div class="lt-voet">
+          <span><span class="live-bol"></span>Hoofdstuk 1 · Planning</span>
+          <span>&rarr;</span>
         </div>
       </div>
 
-      <div class="hoofdstuk-tegel t-sessie" id="tegel-sessie" onclick="toonHoofdstuk('sessie')">
-        <div class="tegel-getal" id="liveActieveSessie">Klaar</div>
-        <div>
-          <div class="tegel-naam">2. Sessie invullen</div>
-          <div class="tegel-detail">Tijdens dialyse meten</div>
+      <!-- Tegel 2: Sessie invullen -->
+      <div class="live-tegel lt-groen" id="tegel-sessie" onclick="toonHoofdstuk('sessie')">
+        <div class="lt-slide" id="slide-sessie-a">
+          <div class="lt-groot" id="liveActieveSessie">Klaar</div>
+          <div class="lt-tekst">Sessie invullen</div>
+        </div>
+        <div class="lt-slide verborgen" id="slide-sessie-b">
+          <div class="lt-tekst" id="liveSessieSub">Voorgewicht, BD &amp; hartslag</div>
+          <div style="font-size:0.84rem;opacity:0.9;margin-top:4px;">Klik voor invoer</div>
+        </div>
+        <div class="lt-voet">
+          <span><span class="live-bol"></span>Hoofdstuk 2 · Sessie</span>
+          <span>&rarr;</span>
         </div>
       </div>
 
-      <div class="hoofdstuk-tegel t-overzicht" id="tegel-overzicht" onclick="toonHoofdstuk('overzicht')">
-        <div class="tegel-getal" id="liveAantalSessies">0</div>
-        <div>
-          <div class="tegel-naam">3. Overzicht</div>
-          <div class="tegel-detail">Afgeronde sessies</div>
+      <!-- Tegel 3: Overzicht -->
+      <div class="live-tegel lt-paars" id="tegel-overzicht" onclick="toonHoofdstuk('overzicht')">
+        <div class="lt-slide" id="slide-overzicht-a">
+          <div class="lt-groot" id="liveAantalSessies">0</div>
+          <div class="lt-tekst">Ingevulde sessies</div>
+        </div>
+        <div class="lt-slide verborgen" id="slide-overzicht-b">
+          <div class="lt-tekst" id="liveLaatsteDatum">Nog geen meting</div>
+          <div style="font-size:0.84rem;opacity:0.9;margin-top:4px;">Klik voor tabel</div>
+        </div>
+        <div class="lt-voet">
+          <span><span class="live-bol"></span>Hoofdstuk 3 · Overzicht</span>
+          <span>&rarr;</span>
         </div>
       </div>
 
-      <div class="hoofdstuk-tegel t-status" id="tegel-uf">
-        <div class="tegel-getal" id="liveLaatsteUf">- L</div>
-        <div>
-          <div class="tegel-naam">Laatste UF-advies</div>
-          <div class="tegel-detail">Drooggewicht 109 kg</div>
+      <!-- Tegel 4: Live UF-status -->
+      <div class="live-tegel lt-donker" id="tegel-uf">
+        <div class="lt-slide" id="slide-uf-a">
+          <div class="lt-groot" id="liveLaatsteUf">- L</div>
+          <div class="lt-tekst">Laatste UF-advies</div>
+        </div>
+        <div class="lt-slide verborgen" id="slide-uf-b">
+          <div class="lt-tekst" id="liveUfStatus">Drooggewicht 109 kg</div>
+          <div style="font-size:0.84rem;opacity:0.9;margin-top:4px;">Formule: voor - 109 + 0,3</div>
+        </div>
+        <div class="lt-voet">
+          <span><span class="live-bol"></span>Live UF-status</span>
+          <span>L</span>
         </div>
       </div>
     </div>
 
     <!-- HOOFDSTUK 1: PLANNING -->
     <section class="hoofdstuk zichtbaar" id="hoofdstuk-planning">
-      <h2 class="hoofdstuk-titel">Hoofdstuk 1 — Planning &amp; Herhaling</h2>
-      <div class="metro-2kol">
-        <div class="metro-paneel">
+      <div class="hoofdstuk-kop">
+        <span>Hoofdstuk 1 — Planning &amp; Herhaling</span>
+      </div>
+      <div class="grid-2">
+        <div class="w10-paneel">
           <div class="rij-2">
             <div>
               <label for="planType">Type dialyse</label>
@@ -307,7 +385,7 @@
           <div class="melding" id="planMelding"></div>
         </div>
 
-        <div class="metro-paneel">
+        <div class="w10-paneel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <strong>Geplande sessies</strong>
             <button class="btn-klein-grijs" onclick="toonHoofdstuk('sessie')">Naar sessie invullen &rarr;</button>
@@ -319,8 +397,10 @@
 
     <!-- HOOFDSTUK 2: SESSIE INVULLEN -->
     <section class="hoofdstuk" id="hoofdstuk-sessie">
-      <h2 class="hoofdstuk-titel">Hoofdstuk 2 — Invullen tijdens sessie</h2>
-      <div class="metro-paneel groen" style="max-width: 820px;">
+      <div class="hoofdstuk-kop">
+        <span>Hoofdstuk 2 — Invullen tijdens sessie</span>
+      </div>
+      <div class="w10-paneel groen" style="max-width: 840px;">
         <label for="gekozenPlanSelect">Kies sessie uit planning (of losse sessie)</label>
         <select id="gekozenPlanSelect" onchange="kiesPlanUitSelect()">
           <option value="">-- Losse sessie (zonder planning) --</option>
@@ -376,10 +456,10 @@
 
         <div class="uf-strook" id="ufBalk">
           <div>
-            <div style="font-size:0.84rem;color:#cccccc;">UF-advies (voorgewicht - drooggewicht + 0,3)</div>
-            <div id="ufStatus" style="font-size:0.95rem;">Vul voorgewicht in</div>
+            <div style="font-size:0.82rem;color:#cccccc;">UF-advies (voorgewicht - drooggewicht + 0,3)</div>
+            <div id="ufStatus" style="font-size:0.94rem;">Vul voorgewicht in</div>
           </div>
-          <div class="uf-waarde" id="ufWaarde">- L</div>
+          <div class="uf-groot" id="ufWaarde">- L</div>
         </div>
 
         <button class="btn-groen" onclick="slaSessieOp()">Sessie opslaan</button>
@@ -389,7 +469,9 @@
 
     <!-- HOOFDSTUK 3: OVERZICHT -->
     <section class="hoofdstuk" id="hoofdstuk-overzicht">
-      <h2 class="hoofdstuk-titel">Hoofdstuk 3 — Overzicht ingevulde sessies</h2>
+      <div class="hoofdstuk-kop">
+        <span>Hoofdstuk 3 — Overzicht ingevulde sessies</span>
+      </div>
       <table>
         <thead>
           <tr>
@@ -417,9 +499,28 @@
       db, planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
     } from "./firebase-config.js";
 
+    // Windows 10 Live Tegel rotatie (wissel elke 4,5s tussen slide A en B)
+    let liveFlip = false;
+    setInterval(() => {
+      liveFlip = !liveFlip;
+      const paren = [
+        ["slide-plan-a", "slide-plan-b"],
+        ["slide-sessie-a", "slide-sessie-b"],
+        ["slide-overzicht-a", "slide-overzicht-b"],
+        ["slide-uf-a", "slide-uf-b"]
+      ];
+      for (const [aId, bId] of paren) {
+        const aEl = document.getElementById(aId);
+        const bEl = document.getElementById(bId);
+        if (!aEl || !bEl) continue;
+        aEl.classList.toggle("verborgen", liveFlip);
+        bEl.classList.toggle("verborgen", !liveFlip);
+      }
+    }, 4500);
+
     window.toonHoofdstuk = function(naam) {
       document.querySelectorAll(".hoofdstuk").forEach(el => el.classList.remove("zichtbaar"));
-      document.querySelectorAll(".hoofdstuk-tegel").forEach(el => el.classList.remove("actief"));
+      document.querySelectorAll(".live-tegel").forEach(el => el.classList.remove("actief"));
       document.getElementById(`hoofdstuk-${naam}`).classList.add("zichtbaar");
       document.getElementById(`tegel-${naam}`).classList.add("actief");
     };
@@ -625,8 +726,10 @@
           document.getElementById("sessieNotitie").value = item.notitie;
         }
         document.getElementById("liveActieveSessie").textContent = item.datum;
+        document.getElementById("liveSessieSub").textContent = `Actief: ${item.datum} (${item.type})`;
       } else {
         document.getElementById("liveActieveSessie").textContent = "Los";
+        document.getElementById("liveSessieSub").textContent = "Losse sessie geselecteerd";
       }
       renderPlanningLijst();
       if (openHoofdstuk) window.toonHoofdstuk("sessie");
@@ -690,6 +793,7 @@
       geselecteerdePlanId = "";
       document.getElementById("gekozenPlanSelect").value = "";
       document.getElementById("liveActieveSessie").textContent = "Klaar";
+      document.getElementById("liveSessieSub").textContent = "Voorgewicht, BD & hartslag";
       document.getElementById("voorgewicht").value = "";
       document.getElementById("bloeddruk").value = "";
       document.getElementById("hartslag").value = "";
@@ -716,6 +820,9 @@
 
       const openPlannen = entries.filter(p => p.status !== "Afgerond");
       document.getElementById("liveOpenPlanning").textContent = String(openPlannen.length);
+      document.getElementById("liveVolgendePlan").textContent = openPlannen.length
+        ? `Eerstvolgende: ${openPlannen[0].datum} (${openPlannen[0].type})`
+        : "Geen open planning";
 
       selectEl.innerHTML = `<option value="">-- Losse sessie (zonder planning) --</option>` +
         openPlannen.map(p => {
@@ -736,11 +843,11 @@
           ? `${p.datum} → ${p.eindDatum}` : p.datum;
         const herhLabel = p.herhaling && p.herhaling !== "Geen" ? ` · ${p.herhaling}` : "";
         return `
-          <div class="plan-item ${isGedaan ? "afgerond" : ""}">
+          <div class="plan-rij ${isGedaan ? "afgerond" : ""}">
             <div>
               <strong>${dat}</strong> — ${p.type}${herhLabel}
-              <span class="tag ${isGedaan ? "klaar" : ""}">${p.status || "Gepland"}</span>
-              ${p.notitie ? `<div style="font-size:0.86rem;color:#bbbbbb;margin-top:3px;">${p.notitie}</div>` : ""}
+              <span class="badge-status ${isGedaan ? "klaar" : ""}">${p.status || "Gepland"}</span>
+              ${p.notitie ? `<div style="font-size:0.85rem;color:#bbbbbb;margin-top:3px;">${p.notitie}</div>` : ""}
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
               ${!isGedaan ? `<button class="btn-klein-blauw" onclick="kiesPlan('${p.id}', true)">Start / Vul in</button>` : ""}
@@ -766,7 +873,9 @@
       if (!data) {
         tbody.innerHTML = `<tr><td colspan="10">Nog geen sessies ingevuld.</td></tr>`;
         document.getElementById("liveAantalSessies").textContent = "0";
+        document.getElementById("liveLaatsteDatum").textContent = "Nog geen meting";
         document.getElementById("liveLaatsteUf").textContent = "- L";
+        document.getElementById("liveUfStatus").textContent = "Drooggewicht 109 kg";
         return;
       }
 
@@ -776,10 +885,17 @@
 
       document.getElementById("liveAantalSessies").textContent = String(rijen.length);
       const nieuwste = rijen[0];
+      const nieuwsteDat = nieuwste.type === "Nachtdialyse" && nieuwste.datumEind && nieuwste.datumEind !== nieuwste.datumStart
+        ? `${nieuwste.datumStart} → ${nieuwste.datumEind}` : nieuwste.datumStart;
+      document.getElementById("liveLaatsteDatum").textContent = `Laatste: ${nieuwsteDat}`;
+
       const nieuwsteAdvies = berekenUfAdvies(nieuwste.voorgewicht, nieuwste.drooggewicht);
       const ufTegel = document.getElementById("tegel-uf");
       document.getElementById("liveLaatsteUf").textContent = `${String(nieuwste.ufAdvies).replace(".", ",")} L`;
-      if (nieuwsteAdvies) ufTegel.style.background = nieuwsteAdvies.kleur;
+      if (nieuwsteAdvies) {
+        ufTegel.style.background = nieuwsteAdvies.kleur;
+        document.getElementById("liveUfStatus").textContent = nieuwsteAdvies.status;
+      }
 
       tbody.innerHTML = rijen.map(r => {
         const advies = berekenUfAdvies(r.voorgewicht, r.drooggewicht) || { kleur: "#555555" };
@@ -791,7 +907,7 @@
             <td>${dat}</td>
             <td>${r.type || "-"}</td>
             <td>${String(r.voorgewicht).replace(".", ",")} kg</td>
-            <td><span class="uf-blok" style="background:${advies.kleur};">${String(r.ufAdvies).replace(".", ",")} L</span></td>
+            <td><span class="uf-cel" style="background:${advies.kleur};">${String(r.ufAdvies).replace(".", ",")} L</span></td>
             <td>${r.ufActueel || "-"}</td>
             <td>${r.bloeddruk || "-"}</td>
             <td>${r.hartslag || "-"}</td>
