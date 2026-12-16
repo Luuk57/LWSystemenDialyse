@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dialyse Invoer - Telefoon</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    h1 { font-size: 1.3rem; margin: 0 0 14px 0; }
+    .kaart {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    label { display: block; font-size: 0.9rem; color: #cbd5e1; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.05rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .rij-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .uf-box {
+      padding: 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      border-left: 6px solid #22c55e;
+      margin-bottom: 14px;
+    }
+    .uf-waarde { font-size: 1.8rem; font-weight: bold; }
+    button.opslaan {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+    .regel {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #334155;
+      font-size: 0.95rem;
+    }
+    .regel:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <h1>Dialyse Invoer (Telefoon)</h1>
+
+  <div class="kaart">
+    <label for="typeSess">Type dialyse</label>
+    <select id="typeSess" onchange="wisselType()">
+      <option value="Overdag">Overdag</option>
+      <option value="Nachtdialyse">Nachtdialyse (2 datums)</option>
+    </select>
+
+    <div class="rij-2">
+      <div>
+        <label for="datumStart">Startdatum</label>
+        <input type="date" id="datumStart">
+      </div>
+      <div id="eindDatumVak" style="display:none;">
+        <label for="datumEind">Einddatum</label>
+        <input type="date" id="datumEind">
+      </div>
+    </div>
+
+    <div class="rij-2">
+      <div>
+        <label for="voorgewicht">Voorgewicht (kg)</label>
+        <input type="number" step="0.1" id="voorgewicht" placeholder="bijv. 112,5" oninput="updatePreview()">
+      </div>
+      <div>
+        <label for="drooggewicht">Drooggewicht (kg)</label>
+        <input type="number" step="0.1" id="drooggewicht" value="109" oninput="updatePreview()">
+      </div>
+    </div>
+
+    <div class="rij-2">
+      <div>
+        <label for="bloeddruk">Bloeddruk</label>
+        <input type="text" id="bloeddruk" placeholder="135/80">
+      </div>
+      <div>
+        <label for="hartslag">Hartslag</label>
+        <input type="number" id="hartslag" placeholder="72">
+      </div>
+    </div>
+
+    <div class="uf-box" id="ufBox">
+      <div>Berekend UF-advies (voor - droog + 0,3)</div>
+      <div class="uf-waarde" id="ufWaarde">- L</div>
+      <div id="ufStatus">Vul een voorgewicht in</div>
+    </div>
+
+    <button class="opslaan" onclick="slaOp()">Opslaan in Firebase</button>
+  </div>
+
+  <div class="kaart">
+    <strong>Laatste 4 sessies</strong>
+    <div id="laatsteSessies">Laden...</div>
+  </div>
+
+  <script type="module">
+    import { dialyseRef, push, onValue, berekenUfAdvies } from "./firebase-config.js";
+
+    const vandaagIso = new Date().toISOString().split("T")[0];
+    document.getElementById("datumStart").value = vandaagIso;
+    document.getElementById("datumEind").value = vandaagIso;
+
+    window.wisselType = function() {
+      const isNacht = document.getElementById("typeSess").value === "Nachtdialyse";
+      document.getElementById("eindDatumVak").style.display = isNacht ? "block" : "none";
+    };
+
+    window.updatePreview = function() {
+      const wg = document.getElementById("voorgewicht").value;
+      const dw = document.getElementById("drooggewicht").value;
+      const res = berekenUfAdvies(wg, dw);
+      const box = document.getElementById("ufBox");
+
+      if (!res) {
+        document.getElementById("ufWaarde").textContent = "- L";
+        document.getElementById("ufStatus").textContent = "Vul een voorgewicht in";
+        box.style.borderLeftColor = "#64748b";
+        return;
+      }
+
+      document.getElementById("ufWaarde").textContent = `${String(res.uf).replace(".", ",")} L`;
+      document.getElementById("ufStatus").textContent = res.status;
+      box.style.borderLeftColor = res.kleur;
+    };
+
+    window.slaOp = function() {
+      const wg = Number(document.getElementById("voorgewicht").value);
+      const dw = Number(document.getElementById("drooggewicht").value) || 109;
+      if (!wg) return;
+
+      const res = berekenUfAdvies(wg, dw);
+      const typeSess = document.getElementById("typeSess").value;
+      const datumStart = document.getElementById("datumStart").value;
+      const datumEind = typeSess === "Nachtdialyse" ? document.getElementById("datumEind").value : datumStart;
+
+      push(dialyseRef, {
+        type: typeSess,
+        datumStart,
+        datumEind,
+        voorgewicht: wg,
+        drooggewicht: dw,
+        ufAdvies: res.uf,
+        bloeddruk: document.getElementById("bloeddruk").value.trim(),
+        hartslag: Number(document.getElementById("hartslag").value) || null,
+        bron: "Telefoon",
+        timestamp: Date.now()
+      });
+
+      document.getElementById("voorgewicht").value = "";
+      document.getElementById("bloeddruk").value = "";
+      document.getElementById("hartslag").value = "";
+      window.updatePreview();
+    };
+
+    onValue(dialyseRef, (snapshot) => {
+      const el = document.getElementById("laatsteSessies");
+      const data = snapshot.val();
+      if (!data) {
+        el.innerHTML = "Nog geen sessies.";
+        return;
+      }
+
+      const lijst = Object.values(data)
+        .sort((a, b) => b.timestamp - a.timestamp)
+        .slice(0, 4);
+
+      el.innerHTML = lijst.map(item => `
+        <div class="regel">
+          <span><strong>${item.datumStart}</strong> (${item.type})</span>
+          <span>UF: <strong>${String(item.ufAdvies).replace(".", ",")} L</strong></span>
+        </div>
+      `).join("");
+    });
+  </script>
+</body>
+</html>
