@@ -63,7 +63,6 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    /* BOVENSTE BALK MET VOLLEDIG-BEELDKNOP LINKS + BLOKKEN BOVEN DE KLOK */
     .boven-balk {
       display: flex;
       align-items: stretch;
@@ -121,15 +120,11 @@
     }
 
     @media (max-width: 1220px) {
-      .boven-blokken {
-        grid-template-columns: repeat(3, 1fr);
-      }
+      .boven-blokken { grid-template-columns: repeat(3, 1fr); }
     }
 
     @media (max-width: 640px) {
-      .boven-blokken {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .boven-blokken { grid-template-columns: repeat(2, 1fr); }
     }
 
     .info-blok {
@@ -174,7 +169,6 @@
       text-overflow: ellipsis;
     }
 
-    /* HOOFDGEBIED MET KLOK IN HET MIDDEN */
     .hoofd-grid {
       flex: 1;
       display: grid;
@@ -426,9 +420,8 @@
       margin-bottom: 12px;
     }
 
-    .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 720px) { .rij-2, .rij-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .rij-3 { grid-template-columns: 1fr; } }
 
     button.actie-btn {
       border: none;
@@ -524,7 +517,7 @@
       </div>
     </div>
 
-    <!-- HOOFDGEBIED MET KLOK IN HET MIDDEN -->
+    <!-- HOOFDGEBIED MET KLOK ZONDER WIJZERS IN HET MIDDEN -->
     <div class="hoofd-grid">
       <div class="zij-links">
         <div class="status-banner">
@@ -542,30 +535,22 @@
 
       <div class="klok-midden">
         <div class="klok-omlijsting">
-          <svg class="klok-svg" viewBox="0 0 440 440" aria-label="Analoge LED-klok voor sessietijd">
+          <svg class="klok-svg" viewBox="0 0 440 440" aria-label="LED-klok zonder wijzers voor sessietijd">
             <g id="ledRingGroep"></g>
             <g id="wijzerplaatGroep"></g>
-
-            <line id="uurWijzer" x1="220" y1="220" x2="220" y2="112"
-              stroke="#ffffff" stroke-width="8" stroke-linecap="round"
-              style="display:none; filter: drop-shadow(0 0 6px rgba(255,255,255,0.5));" />
-
-            <circle id="uurDop" cx="220" cy="220" r="9"
-              fill="#22c55e" stroke="#141418" stroke-width="2.5"
-              style="display:none;" />
           </svg>
 
           <div class="klok-centrum-overlay">
-            <div class="countdown-label" id="countdownLabel">Countdown tot stop</div>
+            <div class="countdown-label" id="countdownLabel">Countdown tot eindtijd</div>
             <div class="countdown-tijd" id="countdownTijd">--:--:--</div>
-            <div class="countdown-venster" id="countdownVenster">Geen tijdvak actief</div>
+            <div class="countdown-venster" id="countdownVenster">Geen start/eindtijd actief</div>
           </div>
         </div>
 
         <div class="klok-onder-actie">
           <button class="btn-start-groot" id="klokStartKnop" onclick="toggleSessieKlok()">Start</button>
           <div class="sessie-klok-status" id="sessieKlokStatus">Geen actieve sessie</div>
-          <div class="sessie-klok-sub" id="sessieKlokSub">Alleen LED's binnen het sessietijdvak zijn geel en kleuren groen bij verloop</div>
+          <div class="sessie-klok-sub" id="sessieKlokSub">LED's binnen start- en eindtijd zijn geel en veranderen in groen zodra de klok loopt</div>
         </div>
       </div>
 
@@ -573,7 +558,7 @@
         <div class="tegel-knoppen">
           <button class="w11-tegel-knop" onclick="openWerkblad('planning')">
             <span class="tk-titel">Planning</span>
-            <span class="tk-sub">Type &amp; tijden</span>
+            <span class="tk-sub">Start &amp; eindtijd</span>
           </button>
           <button class="w11-tegel-knop" onclick="openWerkblad('sessie')">
             <span class="tk-titel">Sessie invullen</span>
@@ -617,7 +602,7 @@
             <input type="datetime-local" id="planStartDT" onchange="herberekenPlanStop()">
           </div>
           <div>
-            <label for="planStopDT">Stop datum/tijd</label>
+            <label for="planStopDT">Eind datum/tijd</label>
             <input type="datetime-local" id="planStopDT">
           </div>
         </div>
@@ -693,7 +678,6 @@
       db, planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
     } from "./firebase-config.js";
 
-    // Volledig beeld toggle (links bovenaan)
     function werkVolledigBeeldKnopBij() {
       const isVol = Boolean(document.fullscreenElement) || document.body.classList.contains("volledig-beeld-fallback");
       document.getElementById("volledigBeeldTeken").innerHTML = isVol ? "&#x2715;" : "&#x26F6;";
@@ -792,19 +776,6 @@
     let actieveSessieItem = null;
     let actuelePlanning = {};
 
-    function zetUurWijzerOpTijdstip(dtObj) {
-      const uren = (dtObj.getHours() % 12) + dtObj.getMinutes() / 60;
-      const hoekGrad = uren * 30;
-      const rad = (hoekGrad - 90) * (Math.PI / 180);
-      const lengte = 112;
-      const achter = 18;
-      const wijzer = document.getElementById("uurWijzer");
-      wijzer.setAttribute("x1", (cx - achter * Math.cos(rad)).toFixed(2));
-      wijzer.setAttribute("y1", (cy - achter * Math.sin(rad)).toFixed(2));
-      wijzer.setAttribute("x2", (cx + lengte * Math.cos(rad)).toFixed(2));
-      wijzer.setAttribute("y2", (cy + lengte * Math.sin(rad)).toFixed(2));
-    }
-
     function formatCountdown(ms) {
       const totaalSec = Math.max(0, Math.floor(ms / 1000));
       const u = Math.floor(totaalSec / 3600);
@@ -814,8 +785,6 @@
     }
 
     function updateSessieKlokEnLeds() {
-      const wijzer = document.getElementById("uurWijzer");
-      const dop = document.getElementById("uurDop");
       const cdEl = document.getElementById("countdownTijd");
       const cdLabelEl = document.getElementById("countdownLabel");
       const cdVensterEl = document.getElementById("countdownVenster");
@@ -826,16 +795,14 @@
       zetAlleLedsUit();
 
       if (!actieveSessieItem || !actieveSessieItem.startDatumTijd) {
-        wijzer.style.display = "none";
-        dop.style.display = "none";
         knopEl.textContent = "Start";
         knopEl.classList.remove("actief-stop");
         cdEl.textContent = "--:--:--";
         cdEl.classList.remove("actief");
-        cdLabelEl.textContent = "Countdown tot stop";
-        cdVensterEl.textContent = "Geen tijdvak actief";
+        cdLabelEl.textContent = "Countdown tot eindtijd";
+        cdVensterEl.textContent = "Geen start/eindtijd actief";
         statusEl.textContent = "Geen actieve sessie";
-        subEl.textContent = "Alleen LED's binnen het sessietijdvak zijn geel en kleuren groen bij verloop";
+        subEl.textContent = "LED's binnen start- en eindtijd zijn geel en veranderen in groen zodra de klok loopt";
         document.getElementById("blok1Waarde").textContent = "Geen sessie";
         document.getElementById("blok1Sub").textContent = "Klik voor planning";
         return;
@@ -850,50 +817,44 @@
 
       const startTijdStr = new Date(startMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
       const stopTijdStr = new Date(stopMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-      cdVensterEl.textContent = `Tijdvak ${startTijdStr} – ${stopTijdStr}`;
+      cdVensterEl.textContent = `Start ${startTijdStr} – Eind ${stopTijdStr}`;
       document.getElementById("blok1Waarde").textContent = `${startTijdStr} – ${stopTijdStr}`;
       document.getElementById("blok1Sub").textContent = `${actieveSessieItem.type || "Sessie"} · ${actieveSessieItem.status || "Gepland"}`;
 
+      // LED's binnen start- en eindtijd zijn geel; als de klok loopt, veranderen ze in groen
       const totaalMinuten = Math.max(1, Math.round(totaleDuurMs / 60000));
-      const aantalSessiesLeds = Math.min(60, Math.max(1, totaalMinuten));
+      const aantalSessieLeds = Math.min(60, Math.max(1, totaalMinuten));
       const startLedIndex = new Date(startMs).getMinutes();
 
       const verstrekenMs = Math.max(0, Math.min(totaleDuurMs, nuMs - startMs));
       const fractieVerstreken = nuMs < startMs ? 0 : verstrekenMs / totaleDuurMs;
       const aantalGroen = nuMs >= stopMs
-        ? aantalSessiesLeds
-        : Math.min(aantalSessiesLeds, Math.floor(fractieVerstreken * aantalSessiesLeds));
+        ? aantalSessieLeds
+        : Math.min(aantalSessieLeds, Math.floor(fractieVerstreken * aantalSessieLeds));
 
-      for (let k = 0; k < aantalSessiesLeds; k++) {
-        zetLedKleur(startLedIndex + k, k < aantalGroen ? "groen" : "geel");
+      for (let k = 0; k < aantalSessieLeds; k++) {
+        const ledIdx = startLedIndex + k;
+        zetLedKleur(ledIdx, k < aantalGroen ? "groen" : "geel");
       }
 
       knopEl.textContent = "Stop sessie";
       knopEl.classList.add("actief-stop");
 
       if (nuMs < startMs) {
-        wijzer.style.display = "none";
-        dop.style.display = "none";
         cdEl.textContent = formatCountdown(startMs - nuMs);
         cdEl.classList.remove("actief");
         cdLabelEl.textContent = "Start over";
-        statusEl.textContent = `Sessie gepland (${startTijdStr} – ${stopTijdStr})`;
-        subEl.textContent = "Sessie-LED's staan klaar in het geel";
+        statusEl.textContent = `Sessie-LED's geel (${startTijdStr} – ${stopTijdStr})`;
+        subEl.textContent = "Nog niet gestart · LED's veranderen in groen zodra de sessie loopt";
         return;
       }
-
-      const effectieveMs = Math.min(nuMs, stopMs);
-      const verstrekenMinuten = Math.max(0, Math.floor((effectieveMs - startMs) / 60000));
-      zetUurWijzerOpTijdstip(new Date(startMs + verstrekenMinuten * 60000));
-      wijzer.style.display = "block";
-      dop.style.display = "block";
 
       const resterendMs = Math.max(0, stopMs - nuMs);
       cdEl.textContent = formatCountdown(resterendMs);
       cdEl.classList.add("actief");
-      cdLabelEl.textContent = resterendMs > 0 ? "Resterende tijd tot stop" : "Sessie voltooid";
-      statusEl.textContent = `${aantalGroen} van ${aantalSessiesLeds} sessie-LED's groen`;
-      subEl.textContent = `Uurwijzer verspringt elke minuut tot ${stopTijdStr}`;
+      cdLabelEl.textContent = resterendMs > 0 ? "Resterende tijd tot eind" : "Sessie voltooid";
+      statusEl.textContent = `${aantalGroen} van ${aantalSessieLeds} gele sessie-LED's groen`;
+      subEl.textContent = `Loopt van ${startTijdStr} tot ${stopTijdStr}`;
     }
 
     setInterval(updateSessieKlokEnLeds, 1000);
@@ -1078,7 +1039,7 @@
         ? `${toonItem.type} (${toonItem.status || "Gepland"})`
         : "Geen geplande sessie";
       document.getElementById("klokVolgendeDetail").textContent = toonItem
-        ? `Start: ${(toonItem.startDatumTijd || toonItem.datum || "").replace("T", " ")} · Stop: ${(toonItem.stopDatumTijd || "").replace("T", " ") || "-"}`
+        ? `Start: ${(toonItem.startDatumTijd || toonItem.datum || "").replace("T", " ")} · Eind: ${(toonItem.stopDatumTijd || "").replace("T", " ") || "-"}`
         : "Klik op Start onder de klok of open Planning";
 
       const container = document.getElementById("planningLijst");
