@@ -535,7 +535,7 @@
         <div class="klok-onder-actie">
           <button type="button" class="btn-start-groot" id="klokStartKnop" onclick="toggleSessieKlok()">Start</button>
           <div class="sessie-klok-status" id="sessieKlokStatus">Geen actieve sessie</div>
-          <div class="sessie-klok-sub" id="sessieKlokSub">Alleen LED's in het sessieblok krijgen kleur, de rest blijft kleurloos/zwart</div>
+          <div class="sessie-klok-sub" id="sessieKlokSub">Alleen LED's tussen start en stop zijn geel/groen; de rest is zwart</div>
         </div>
       </div>
 
@@ -758,7 +758,6 @@
       wijzerGroep.appendChild(tick);
     }
 
-    // Alleen LED's in het sessieblok krijgen kleur; alle overige LED's blijven kleurloos (#070709)
     function zetLedKleur(index, stand) {
       const i = ((index % 60) + 60) % 60;
       const item = leds[i];
@@ -780,8 +779,8 @@
       }
     }
 
-    function zetAlleLedsKleurloos() {
-      for (let i = 0; i < 60; i++) zetLedKleur(i, "geen");
+    function zetAlleLedsZwart() {
+      for (let i = 0; i < 60; i++) zetLedKleur(i, "zwart");
     }
 
     let actieveSessieItem = null;
@@ -868,8 +867,7 @@
       const subEl = document.getElementById("sessieKlokSub");
       const knopEl = document.getElementById("klokStartKnop");
 
-      // Eerst alle LED's kleurloos maken zodat alleen het sessieblok kleur krijgt
-      zetAlleLedsKleurloos();
+      zetAlleLedsZwart();
 
       if (!actieveSessieItem || !actieveSessieItem.startDatumTijd) {
         knopEl.textContent = "Start";
@@ -879,7 +877,7 @@
         cdLabelEl.textContent = "Countdown tot eindtijd";
         cdVensterEl.textContent = "Geen start/eindtijd actief";
         statusEl.textContent = "Geen actieve sessie";
-        subEl.textContent = "Alleen LED's in het sessieblok krijgen kleur, de rest blijft kleurloos";
+        subEl.textContent = "Alleen LED's tussen start en stop zijn geel/groen; de rest is zwart";
         document.getElementById("blok1Waarde").textContent = "Geen sessie";
         document.getElementById("blok1Sub").textContent = "Klik voor planning";
         window.verversUfBlokken();
@@ -899,10 +897,18 @@
       document.getElementById("blok1Waarde").textContent = `${startTijdStr} – ${stopTijdStr}`;
       document.getElementById("blok1Sub").textContent = `${actieveSessieItem.type || "Sessie"} · ${actieveSessieItem.status || "Gepland"}`;
 
-      const totaalMinuten = Math.max(1, Math.round(totaleDuurMs / 60000));
-      const aantalSessieLeds = Math.min(60, Math.max(1, totaalMinuten));
-      const startLedIndex = new Date(startMs).getMinutes();
+      const startMin = new Date(startMs).getMinutes();
+      const stopMin = new Date(stopMs).getMinutes();
 
+      let aantalSessieLeds;
+      if (totaleDuurMs >= 60 * 60000) {
+        aantalSessieLeds = ((stopMin - startMin) % 60 + 60) % 60;
+        if (aantalSessieLeds === 0) aantalSessieLeds = 60;
+      } else {
+        aantalSessieLeds = Math.min(60, Math.max(1, Math.round(totaleDuurMs / 60000)));
+      }
+
+      const startLedIndex = startMin;
       const verstrekenMs = Math.max(0, Math.min(totaleDuurMs, nuMs - startMs));
       const fractieVerstreken = nuMs < startMs ? 0 : verstrekenMs / totaleDuurMs;
       const aantalGroen = nuMs >= stopMs
@@ -916,10 +922,9 @@
         zetLedKleur(ledIdx, k < aantalGroen ? "groen" : "geel");
       }
 
-      // Garandeer dat alle LED's buiten het sessieblok geen kleur hebben
       for (let i = 0; i < 60; i++) {
         if (!sessieLedIndices.has(i)) {
-          zetLedKleur(i, "geen");
+          zetLedKleur(i, "zwart");
         }
       }
 
@@ -931,7 +936,7 @@
         cdEl.classList.remove("actief");
         cdLabelEl.textContent = "Start over";
         statusEl.textContent = `Sessieblok geel (${startTijdStr} – ${stopTijdStr})`;
-        subEl.textContent = "Alleen LED's in het sessieblok hebben kleur";
+        subEl.textContent = "LED's buiten start en stop blijven zwart";
         window.verversUfBlokken();
         return;
       }
@@ -940,7 +945,7 @@
       cdEl.textContent = formatCountdown(resterendMs);
       cdEl.classList.add("actief");
       cdLabelEl.textContent = resterendMs > 0 ? "Resterende tijd tot eind" : "Sessie voltooid";
-      statusEl.textContent = `${aantalGroen} van ${aantalSessieLeds} sessieblok-LED's groen`;
+      statusEl.textContent = `${aantalGroen} van ${aantalSessieLeds} gele sessie-LED's groen`;
       subEl.textContent = `Loopt van ${startTijdStr} tot ${stopTijdStr}`;
       window.verversUfBlokken();
     }
