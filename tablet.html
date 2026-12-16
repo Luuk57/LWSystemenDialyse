@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dialyse Overzicht - Tablet</title>
+  <title>Dialyse Tablet — Planning &amp; Sessie</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 24px;
+      padding: 22px;
       background: #0b1120;
       color: #f8fafc;
     }
-    .wrap { max-width: 1140px; margin: 0 auto; }
+    .wrap { max-width: 1220px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
@@ -20,6 +20,7 @@
       margin-bottom: 18px;
     }
     h1 { margin: 0; font-size: 1.5rem; }
+    h2 { margin: 0 0 12px 0; font-size: 1.15rem; color: #e2e8f0; }
     a.wissel {
       color: #93c5fd;
       text-decoration: none;
@@ -27,11 +28,14 @@
       padding: 8px 14px;
       border-radius: 8px;
     }
-    .top {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 22px;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
     }
     .kaart {
       background: #1e293b;
@@ -39,7 +43,79 @@
       border-radius: 12px;
       padding: 18px;
     }
-    .groot { font-size: 2rem; font-weight: bold; margin-top: 6px; }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .rij-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .rij-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .uf-balk {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      border-left: 6px solid #22c55e;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .uf-groot { font-size: 1.5rem; font-weight: bold; }
+    button {
+      padding: 11px 16px;
+      font-size: 0.98rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-plan { background: #3b82f6; color: #fff; width: 100%; }
+    .btn-sessie { background: #22c55e; color: #052e16; width: 100%; }
+    .btn-wis { background: #ef4444; color: #fff; padding: 6px 10px; font-size: 0.85rem; }
+    .btn-kies { background: #2563eb; color: #fff; padding: 6px 10px; font-size: 0.85rem; }
+
+    .plan-rij {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .plan-rij.actief { border-color: #22c55e; }
+    .status-tag {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #334155;
+      color: #e2e8f0;
+      margin-left: 6px;
+    }
+    .status-tag.gedaan { background: #14532d; color: #86efac; }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -48,50 +124,141 @@
       overflow: hidden;
     }
     th, td {
-      padding: 12px 14px;
+      padding: 11px 13px;
       text-align: left;
       border-bottom: 1px solid #334155;
+      font-size: 0.94rem;
     }
     th { background: #0f172a; color: #94a3b8; }
     .badge {
       display: inline-block;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-weight: bold;
       color: #0b1120;
     }
-    button.wis {
-      background: #ef4444;
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
+    .melding {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #4ade80;
+      min-height: 20px;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>Dialyse Overzicht (Tablet)</h1>
-      <a class="wissel" href="./telefoon.html">Naar Telefoon-invoer</a>
+      <h1>Dialyse Tablet — Planning &amp; Sessie</h1>
+      <a class="wissel" href="./telefoon.html">Telefoonweergave</a>
     </header>
 
-    <div class="top">
+    <div class="grid-2">
+      <!-- Linker kolom: Planning -->
       <div class="kaart">
-        <div>Laatste UF-advies</div>
-        <div class="groot" id="laatsteUf">-</div>
+        <h2>1. Planning maken</h2>
+
+        <div class="rij-2">
+          <div>
+            <label for="planType">Type</label>
+            <select id="planType" onchange="wisselPlanDatum()">
+              <option value="Overdag">Overdag</option>
+              <option value="Nachtdialyse">Nachtdialyse (2 datums)</option>
+            </select>
+          </div>
+          <div>
+            <label for="planDatum">Datum</label>
+            <input type="date" id="planDatum">
+          </div>
+        </div>
+
+        <div id="planEindVak" style="display:none;">
+          <label for="planEindDatum">Einddatum (nachtdialyse)</label>
+          <input type="date" id="planEindDatum">
+        </div>
+
+        <label for="planNotitie">Notitie bij planning (optioneel)</label>
+        <input type="text" id="planNotitie" placeholder="bijv. extra controle of opmerking">
+
+        <button class="btn-plan" onclick="voegPlanningToe()">In planning zetten</button>
+        <div class="melding" id="planMelding"></div>
+
+        <div style="margin-top: 14px;">
+          <strong>Geplande sessies</strong>
+          <div id="planningLijst">Laden...</div>
+        </div>
       </div>
+
+      <!-- Rechter kolom: Invullen tijdens sessie -->
       <div class="kaart">
-        <div>Laatste voorgewicht</div>
-        <div class="groot" id="laatsteGewicht">-</div>
-      </div>
-      <div class="kaart">
-        <div>Aantal sessies</div>
-        <div class="groot" id="aantalSessies">0</div>
+        <h2>2. Invullen tijdens sessie</h2>
+
+        <label for="gekozenPlanSelect">Gekoppelde planning</label>
+        <select id="gekozenPlanSelect" onchange="kiesPlanUitSelect()">
+          <option value="">-- Losse sessie (zonder planning) --</option>
+        </select>
+
+        <div class="rij-2">
+          <div>
+            <label for="sessieType">Type dialyse</label>
+            <select id="sessieType" onchange="wisselSessieDatum()">
+              <option value="Overdag">Overdag</option>
+              <option value="Nachtdialyse">Nachtdialyse (2 datums)</option>
+            </select>
+          </div>
+          <div>
+            <label for="sessieDatum">Startdatum</label>
+            <input type="date" id="sessieDatum">
+          </div>
+        </div>
+
+        <div id="sessieEindVak" style="display:none;">
+          <label for="sessieEindDatum">Einddatum</label>
+          <input type="date" id="sessieEindDatum">
+        </div>
+
+        <div class="rij-2">
+          <div>
+            <label for="voorgewicht">Voorgewicht (kg)</label>
+            <input type="number" step="0.1" id="voorgewicht" placeholder="bijv. 112.5" oninput="updateUf()">
+          </div>
+          <div>
+            <label for="drooggewicht">Drooggewicht (kg)</label>
+            <input type="number" step="0.1" id="drooggewicht" value="109" oninput="updateUf()">
+          </div>
+        </div>
+
+        <div class="rij-3">
+          <div>
+            <label for="bloeddruk">Bloeddruk</label>
+            <input type="text" id="bloeddruk" placeholder="135/80">
+          </div>
+          <div>
+            <label for="hartslag">Hartslag</label>
+            <input type="number" id="hartslag" placeholder="72">
+          </div>
+          <div>
+            <label for="ufActueel">UF / vocht (optioneel)</label>
+            <input type="text" id="ufActueel" placeholder="bijv. 3,2">
+          </div>
+        </div>
+
+        <label for="sessieNotitie">Waarnemingen tijdens sessie</label>
+        <textarea id="sessieNotitie" placeholder="Verloop tijdens de sessie, klachten, bijzonderheden..."></textarea>
+
+        <div class="uf-balk" id="ufBalk">
+          <div>
+            <div style="font-size:0.85rem;color:#cbd5e1;">Berekend UF-advies (voor - droog + 0,3)</div>
+            <div id="ufStatus" style="font-size:0.9rem;">Vul voorgewicht in</div>
+          </div>
+          <div class="uf-groot" id="ufWaarde">- L</div>
+        </div>
+
+        <button class="btn-sessie" onclick="slaSessieOp()">Sessie opslaan</button>
+        <div class="melding" id="sessieMelding"></div>
       </div>
     </div>
 
+    <h2>3. Overzicht ingevulde sessies</h2>
     <table>
       <thead>
         <tr>
@@ -101,32 +268,215 @@
           <th>UF-advies</th>
           <th>Bloeddruk</th>
           <th>Hartslag</th>
+          <th>Notitie</th>
           <th>Bron</th>
           <th>Actie</th>
         </tr>
       </thead>
       <tbody id="tabelBody">
-        <tr><td colspan="8">Gegevens laden...</td></tr>
+        <tr><td colspan="9">Laden...</td></tr>
       </tbody>
     </table>
   </div>
 
   <script type="module">
-    import { db, dialyseRef, ref, onValue, remove, berekenUfAdvies } from "./firebase-config.js";
+    import {
+      planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
+    } from "./firebase-config.js";
 
-    window.verwijderSessie = function(id) {
-      remove(ref(db, `dialyse/${id}`));
+    const vandaag = new Date().toISOString().split("T")[0];
+    document.getElementById("planDatum").value = vandaag;
+    document.getElementById("planEindDatum").value = vandaag;
+    document.getElementById("sessieDatum").value = vandaag;
+    document.getElementById("sessieEindDatum").value = vandaag;
+
+    let actuelePlanning = {};
+    let geselecteerdePlanId = "";
+
+    window.wisselPlanDatum = function() {
+      const isNacht = document.getElementById("planType").value === "Nachtdialyse";
+      document.getElementById("planEindVak").style.display = isNacht ? "block" : "none";
     };
 
-    onValue(dialyseRef, (snapshot) => {
-      const tbody = document.getElementById("tabelBody");
-      const data = snapshot.val();
+    window.wisselSessieDatum = function() {
+      const isNacht = document.getElementById("sessieType").value === "Nachtdialyse";
+      document.getElementById("sessieEindVak").style.display = isNacht ? "block" : "none";
+    };
 
+    window.updateUf = function() {
+      const wg = document.getElementById("voorgewicht").value;
+      const dw = document.getElementById("drooggewicht").value;
+      const res = berekenUfAdvies(wg, dw);
+      const balk = document.getElementById("ufBalk");
+
+      if (!res) {
+        document.getElementById("ufWaarde").textContent = "- L";
+        document.getElementById("ufStatus").textContent = "Vul voorgewicht in";
+        balk.style.borderLeftColor = "#64748b";
+        return;
+      }
+
+      document.getElementById("ufWaarde").textContent = `${String(res.uf).replace(".", ",")} L`;
+      document.getElementById("ufStatus").textContent = res.status;
+      balk.style.borderLeftColor = res.kleur;
+    };
+
+    window.voegPlanningToe = async function() {
+      const type = document.getElementById("planType").value;
+      const datum = document.getElementById("planDatum").value;
+      const eindDatum = type === "Nachtdialyse" ? document.getElementById("planEindDatum").value : datum;
+      const notitie = document.getElementById("planNotitie").value.trim();
+
+      if (!datum) return;
+
+      await push(planningRef, {
+        type,
+        datum,
+        eindDatum,
+        notitie,
+        status: "Gepland",
+        timestamp: Date.now()
+      });
+
+      document.getElementById("planNotitie").value = "";
+      document.getElementById("planMelding").textContent = "Toegevoegd aan planning.";
+      setTimeout(() => { document.getElementById("planMelding").textContent = ""; }, 2500);
+    };
+
+    window.kiesPlan = function(id) {
+      geselecteerdePlanId = id || "";
+      document.getElementById("gekozenPlanSelect").value = geselecteerdePlanId;
+      const item = actuelePlanning[geselecteerdePlanId];
+      if (!item) return;
+
+      document.getElementById("sessieType").value = item.type || "Overdag";
+      window.wisselSessieDatum();
+      document.getElementById("sessieDatum").value = item.datum || vandaag;
+      document.getElementById("sessieEindDatum").value = item.eindDatum || item.datum || vandaag;
+      if (item.notitie && !document.getElementById("sessieNotitie").value) {
+        document.getElementById("sessieNotitie").value = item.notitie;
+      }
+      renderPlanningLijst();
+    };
+
+    window.kiesPlanUitSelect = function() {
+      window.kiesPlan(document.getElementById("gekozenPlanSelect").value);
+    };
+
+    window.verwijderPlanning = function(id) {
+      if (geselecteerdePlanId === id) geselecteerdePlanId = "";
+      remove(ref(db, `dialysePlanning/${id}`));
+    };
+
+    window.slaSessieOp = async function() {
+      const wg = Number(String(document.getElementById("voorgewicht").value).replace(",", "."));
+      const dw = Number(String(document.getElementById("drooggewicht").value).replace(",", ".")) || 109;
+      const melding = document.getElementById("sessieMelding");
+
+      if (!wg) {
+        melding.style.color = "#f87171";
+        melding.textContent = "Vul eerst een voorgewicht in.";
+        return;
+      }
+
+      const res = berekenUfAdvies(wg, dw);
+      const type = document.getElementById("sessieType").value;
+      const datumStart = document.getElementById("sessieDatum").value;
+      const datumEind = type === "Nachtdialyse" ? document.getElementById("sessieEindDatum").value : datumStart;
+
+      await push(sessiesRef, {
+        planId: geselecteerdePlanId || null,
+        type,
+        datumStart,
+        datumEind,
+        voorgewicht: wg,
+        drooggewicht: dw,
+        ufAdvies: res.uf,
+        ufActueel: document.getElementById("ufActueel").value.trim(),
+        bloeddruk: document.getElementById("bloeddruk").value.trim(),
+        hartslag: Number(document.getElementById("hartslag").value) || null,
+        notitie: document.getElementById("sessieNotitie").value.trim(),
+        bron: "Tablet",
+        timestamp: Date.now()
+      });
+
+      if (geselecteerdePlanId && actuelePlanning[geselecteerdePlanId]) {
+        await update(ref(db, `dialysePlanning/${geselecteerdePlanId}`), { status: "Afgerond" });
+      }
+
+      geselecteerdePlanId = "";
+      document.getElementById("gekozenPlanSelect").value = "";
+      document.getElementById("voorgewicht").value = "";
+      document.getElementById("bloeddruk").value = "";
+      document.getElementById("hartslag").value = "";
+      document.getElementById("ufActueel").value = "";
+      document.getElementById("sessieNotitie").value = "";
+      window.updateUf();
+
+      melding.style.color = "#4ade80";
+      melding.textContent = "Sessie opgeslagen!";
+      setTimeout(() => { melding.textContent = ""; }, 2500);
+    };
+
+    window.verwijderSessie = function(id) {
+      remove(ref(db, `dialyseSessies/${id}`));
+    };
+
+    function renderPlanningLijst() {
+      const lijstEl = document.getElementById("planningLijst");
+      const selectEl = document.getElementById("gekozenPlanSelect");
+
+      const entries = Object.entries(actuelePlanning)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => a.datum.localeCompare(b.datum));
+
+      const openPlannen = entries.filter(p => p.status !== "Afgerond");
+      selectEl.innerHTML = `<option value="">-- Losse sessie (zonder planning) --</option>` +
+        openPlannen.map(p => {
+          const dat = p.type === "Nachtdialyse" && p.eindDatum && p.eindDatum !== p.datum
+            ? `${p.datum} → ${p.eindDatum}` : p.datum;
+          return `<option value="${p.id}">${dat} — ${p.type}${p.notitie ? ` (${p.notitie})` : ""}</option>`;
+        }).join("");
+      selectEl.value = geselecteerdePlanId;
+
+      if (!entries.length) {
+        lijstEl.innerHTML = `<p style="color:#94a3b8;margin:8px 0 0 0;">Nog niets gepland.</p>`;
+        return;
+      }
+
+      lijstEl.innerHTML = entries.map(p => {
+        const isGedaan = p.status === "Afgerond";
+        const dat = p.type === "Nachtdialyse" && p.eindDatum && p.eindDatum !== p.datum
+          ? `${p.datum} → ${p.eindDatum}` : p.datum;
+        return `
+          <div class="plan-rij ${geselecteerdePlanId === p.id ? "actief" : ""}">
+            <div>
+              <strong>${dat}</strong> — ${p.type}
+              <span class="status-tag ${isGedaan ? "gedaan" : ""}">${p.status || "Gepland"}</span>
+              ${p.notitie ? `<div style="font-size:0.85rem;color:#94a3b8;">${p.notitie}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:6px;">
+              ${!isGedaan ? `<button class="btn-kies" onclick="kiesPlan('${p.id}')">Vul in</button>` : ""}
+              <button class="btn-wis" onclick="verwijderPlanning('${p.id}')">Wis</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    onValue(planningRef, (snap) => {
+      actuelePlanning = snap.val() || {};
+      if (geselecteerdePlanId && !actuelePlanning[geselecteerdePlanId]) {
+        geselecteerdePlanId = "";
+      }
+      renderPlanningLijst();
+    });
+
+    onValue(sessiesRef, (snap) => {
+      const tbody = document.getElementById("tabelBody");
+      const data = snap.val();
       if (!data) {
-        tbody.innerHTML = '<tr><td colspan="8">Nog geen dialysesessies gevonden.</td></tr>';
-        document.getElementById("laatsteUf").textContent = "-";
-        document.getElementById("laatsteGewicht").textContent = "-";
-        document.getElementById("aantalSessies").textContent = "0";
+        tbody.innerHTML = `<tr><td colspan="9">Nog geen sessies ingevuld.</td></tr>`;
         return;
       }
 
@@ -134,30 +484,22 @@
         .map(([id, val]) => ({ id, ...val }))
         .sort((a, b) => b.timestamp - a.timestamp);
 
-      document.getElementById("aantalSessies").textContent = String(rijen.length);
-
-      const nieuwste = rijen[0];
-      const nieuwsteUf = berekenUfAdvies(nieuwste.voorgewicht, nieuwste.drooggewicht);
-      document.getElementById("laatsteUf").textContent = `${String(nieuwste.ufAdvies).replace(".", ",")} L`;
-      document.getElementById("laatsteUf").style.color = nieuwsteUf ? nieuwsteUf.kleur : "#f8fafc";
-      document.getElementById("laatsteGewicht").textContent = `${String(nieuwste.voorgewicht).replace(".", ",")} kg`;
-
       tbody.innerHTML = rijen.map(r => {
         const advies = berekenUfAdvies(r.voorgewicht, r.drooggewicht) || { kleur: "#94a3b8" };
-        const datumTekst = r.type === "Nachtdialyse" && r.datumEind && r.datumEind !== r.datumStart
-          ? `${r.datumStart} → ${r.datumEind}`
-          : r.datumStart;
+        const dat = r.type === "Nachtdialyse" && r.datumEind && r.datumEind !== r.datumStart
+          ? `${r.datumStart} → ${r.datumEind}` : r.datumStart;
 
         return `
           <tr>
-            <td>${datumTekst}</td>
+            <td>${dat}</td>
             <td>${r.type || "-"}</td>
             <td>${String(r.voorgewicht).replace(".", ",")} kg</td>
             <td><span class="badge" style="background:${advies.kleur};">${String(r.ufAdvies).replace(".", ",")} L</span></td>
             <td>${r.bloeddruk || "-"}</td>
             <td>${r.hartslag || "-"}</td>
+            <td>${r.notitie || "-"}</td>
             <td>${r.bron || "-"}</td>
-            <td><button class="wis" onclick="verwijderSessie('${r.id}')">Wis</button></td>
+            <td><button class="btn-wis" onclick="verwijderSessie('${r.id}')">Wis</button></td>
           </tr>
         `;
       }).join("");
