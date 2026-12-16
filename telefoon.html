@@ -3,100 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dialyse — Telefoon (Windows 8 Stijl)</title>
+  <title>Dialyse — Windows 10 Live Tegels (Telefoon)</title>
   <style>
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       padding: 14px;
-      background: #1d1d1d;
+      background: #1a1a1a;
       color: #ffffff;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     h1 {
       margin: 0;
-      font-weight: 300;
-      font-size: 1.75rem;
-      letter-spacing: -0.5px;
+      font-weight: 400;
+      font-size: 1.55rem;
     }
-    a.metro-link {
+    a.w10-link {
       color: #ffffff;
       text-decoration: none;
-      font-size: 0.88rem;
-      background: #2d2d2d;
-      border: 2px solid #555555;
+      font-size: 0.86rem;
+      background: #2b2b2b;
+      border: 1px solid #484848;
       padding: 6px 10px;
     }
-    .sectie-kop {
-      font-size: 0.92rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
+
+    /* Windows 10 Live Tegel Strip */
+    .mobiel-live-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mobiel-live-tegel {
+      padding: 10px 12px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ml-blauw { background: #0078d7; }
+    .ml-grijs { background: #2b2b2b; border: 1px solid #424242; }
+    .ml-groot { font-size: 1.45rem; font-weight: 300; line-height: 1.1; }
+    .ml-label { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+    .verborgen { display: none; }
+
+    .groepskop {
+      font-size: 0.85rem;
+      font-weight: 600;
       color: #cccccc;
       margin: 12px 0 8px 0;
-      font-weight: 600;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #333333;
     }
 
-    /* Metro tegel-lijst voor geplande sessies */
     .tegel-lijst {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .metro-keuze {
+    .w10-keuze {
       width: 100%;
       text-align: left;
       background: #0078d7;
       color: #ffffff;
-      border: 3px solid transparent;
+      border: 2px solid transparent;
       border-radius: 0;
-      padding: 14px 16px;
+      padding: 12px 14px;
       cursor: pointer;
     }
-    .metro-keuze.los {
-      background: #2d2d2d;
-    }
-    .metro-keuze.gekozen {
-      background: #107c10;
-      border-color: #ffffff;
-    }
-    .keuze-titel {
-      font-size: 1.15rem;
-      font-weight: 600;
-    }
-    .keuze-sub {
-      font-size: 0.86rem;
-      opacity: 0.9;
-      margin-top: 3px;
-    }
+    .w10-keuze.los { background: #2b2b2b; border-color: #444444; }
+    .w10-keuze.gekozen { background: #107c10; border-color: #ffffff; }
+    .keuze-kop { font-size: 1.05rem; font-weight: 600; }
+    .keuze-sub { font-size: 0.84rem; opacity: 0.9; margin-top: 2px; }
 
-    .invoer-paneel {
-      background: #252526;
-      border-top: 4px solid #107c10;
+    .w10-paneel {
+      background: #242424;
+      border: 1px solid #3a3a3a;
+      border-top: 3px solid #107c10;
       padding: 14px;
     }
     label {
       display: block;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      font-size: 0.8rem;
       color: #cccccc;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     input {
       width: 100%;
-      padding: 13px;
-      font-size: 1.15rem;
-      border: 2px solid #4a4a4a;
+      padding: 12px;
+      font-size: 1.1rem;
+      border: 1px solid #525252;
       border-radius: 0;
       background: #141414;
       color: #ffffff;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
     input:focus {
       outline: none;
@@ -111,18 +117,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
-      background: #2d2d2d;
-      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: #2b2b2b;
+      margin-bottom: 12px;
     }
-    .uf-getal {
-      font-size: 1.75rem;
-      font-weight: 300;
-    }
+    .uf-getal { font-size: 1.65rem; font-weight: 300; }
     button.opslaan {
       width: 100%;
-      padding: 16px;
-      font-size: 1.1rem;
+      padding: 15px;
+      font-size: 1.08rem;
       font-weight: 600;
       border: none;
       border-radius: 0;
@@ -130,11 +133,10 @@
       color: #ffffff;
       cursor: pointer;
     }
-    button.opslaan:active { opacity: 0.85; }
     .melding {
       margin-top: 10px;
       text-align: center;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #6bb700;
       min-height: 20px;
     }
@@ -143,14 +145,39 @@
 <body>
   <header>
     <h1>Dialyse</h1>
-    <a class="metro-link" href="./tablet.html">Tablet</a>
+    <a class="w10-link" href="./tablet.html">Tablet</a>
   </header>
 
-  <div class="sectie-kop">1. Kies sessie uit planning</div>
+  <!-- Live tegels op telefoon -->
+  <div class="mobiel-live-strip">
+    <div class="mobiel-live-tegel ml-blauw">
+      <div id="mPlanA">
+        <div class="ml-groot" id="mOpenAantal">0</div>
+        <div class="ml-label">Open in planning</div>
+      </div>
+      <div id="mPlanB" class="verborgen">
+        <div class="ml-label" style="font-weight:600;margin-top:0;" id="mVolgendeDatum">Geen planning</div>
+        <div class="ml-label">Tik hieronder</div>
+      </div>
+    </div>
+
+    <div class="mobiel-live-tegel ml-grijs" id="mUfTegel">
+      <div id="mUfA">
+        <div class="ml-groot" id="mLaatsteUf">- L</div>
+        <div class="ml-label">Laatste UF</div>
+      </div>
+      <div id="mUfB" class="verborgen">
+        <div class="ml-label" style="font-weight:600;margin-top:0;" id="mUfTekst">Droog 109 kg</div>
+        <div class="ml-label">+ 0,3 buffer</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="groepskop">1. Kies sessie uit planning</div>
   <div class="tegel-lijst" id="planKeuzes">Laden...</div>
 
-  <div class="sectie-kop">2. Simpel invullen</div>
-  <div class="invoer-paneel">
+  <div class="groepskop">2. Simpel invullen</div>
+  <div class="w10-paneel">
     <label for="voorgewicht">Voorgewicht (kg)</label>
     <input type="number" step="0.1" id="voorgewicht" placeholder="bijv. 112.5" oninput="updateUf()">
 
@@ -167,8 +194,8 @@
 
     <div class="uf-tegel" id="ufTegel">
       <div>
-        <div style="font-size:0.8rem;opacity:0.9;">UF-advies (droog 109 + 0,3)</div>
-        <div id="ufLabel" style="font-size:0.92rem;font-weight:600;">Vul voorgewicht in</div>
+        <div style="font-size:0.78rem;opacity:0.9;">UF-advies (droog 109 + 0,3)</div>
+        <div id="ufLabel" style="font-size:0.9rem;font-weight:600;">Vul voorgewicht in</div>
       </div>
       <div class="uf-getal" id="ufGetal">- L</div>
     </div>
@@ -181,6 +208,15 @@
     import {
       db, planningRef, sessiesRef, ref, push, onValue, update, berekenUfAdvies, DROOGGEWICHT
     } from "./firebase-config.js";
+
+    let flipMobiel = false;
+    setInterval(() => {
+      flipMobiel = !flipMobiel;
+      document.getElementById("mPlanA").classList.toggle("verborgen", flipMobiel);
+      document.getElementById("mPlanB").classList.toggle("verborgen", !flipMobiel);
+      document.getElementById("mUfA").classList.toggle("verborgen", flipMobiel);
+      document.getElementById("mUfB").classList.toggle("verborgen", !flipMobiel);
+    }, 4500);
 
     let openPlannen = [];
     let gekozenId = "";
@@ -198,7 +234,7 @@
       if (!res) {
         document.getElementById("ufGetal").textContent = "- L";
         document.getElementById("ufLabel").textContent = "Vul voorgewicht in";
-        tegel.style.background = "#2d2d2d";
+        tegel.style.background = "#2b2b2b";
         return;
       }
 
@@ -256,9 +292,14 @@
 
     function renderKeuzes() {
       const container = document.getElementById("planKeuzes");
+      document.getElementById("mOpenAantal").textContent = String(openPlannen.length);
+      document.getElementById("mVolgendeDatum").textContent = openPlannen.length
+        ? `${openPlannen[0].datum} · ${openPlannen[0].type}`
+        : "Geen planning";
+
       const losseKnop = `
-        <button class="metro-keuze los ${gekozenId === "" ? "gekozen" : ""}" onclick="kiesPlanning('')">
-          <div class="keuze-titel">Losse sessie (vandaag)</div>
+        <button class="w10-keuze los ${gekozenId === "" ? "gekozen" : ""}" onclick="kiesPlanning('')">
+          <div class="keuze-kop">Losse sessie (vandaag)</div>
           <div class="keuze-sub">Snel invullen zonder planning</div>
         </button>
       `;
@@ -267,8 +308,8 @@
         const dat = p.type === "Nachtdialyse" && p.eindDatum && p.eindDatum !== p.datum
           ? `${p.datum} → ${p.eindDatum}` : p.datum;
         return `
-          <button class="metro-keuze ${gekozenId === p.id ? "gekozen" : ""}" onclick="kiesPlanning('${p.id}')">
-            <div class="keuze-titel">${dat} — ${p.type}</div>
+          <button class="w10-keuze ${gekozenId === p.id ? "gekozen" : ""}" onclick="kiesPlanning('${p.id}')">
+            <div class="keuze-kop">${dat} — ${p.type}</div>
             <div class="keuze-sub">${p.notitie ? p.notitie : "Tik om deze sessie te kiezen"}</div>
           </button>
         `;
@@ -288,6 +329,26 @@
         gekozenId = "";
       }
       renderKeuzes();
+    });
+
+    onValue(sessiesRef, (snap) => {
+      const val = snap.val();
+      const tegel = document.getElementById("mUfTegel");
+      if (!val) {
+        document.getElementById("mLaatsteUf").textContent = "- L";
+        document.getElementById("mUfTekst").textContent = "Droog 109 kg";
+        tegel.style.background = "#2b2b2b";
+        return;
+      }
+
+      const rijen = Object.values(val).sort((a, b) => b.timestamp - a.timestamp);
+      const nieuwste = rijen[0];
+      const advies = berekenUfAdvies(nieuwste.voorgewicht, nieuwste.drooggewicht);
+      document.getElementById("mLaatsteUf").textContent = `${String(nieuwste.ufAdvies).replace(".", ",")} L`;
+      if (advies) {
+        tegel.style.background = advies.kleur;
+        document.getElementById("mUfTekst").textContent = advies.status;
+      }
     });
   </script>
 </body>
