@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dialyse Overzicht - Tablet</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0b1120;
+      color: #f8fafc;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    .top {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kaart {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .groot { font-size: 2rem; font-weight: bold; margin-top: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #334155;
+    }
+    th { background: #0f172a; color: #94a3b8; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+      color: #0b1120;
+    }
+    button.wis {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Dialyse Overzicht (Tablet)</h1>
+
+    <div class="top">
+      <div class="kaart">
+        <div>Laatste UF-advies</div>
+        <div class="groot" id="laatsteUf">-</div>
+      </div>
+      <div class="kaart">
+        <div>Laatste voorgewicht</div>
+        <div class="groot" id="laatsteGewicht">-</div>
+      </div>
+      <div class="kaart">
+        <div>Aantal sessies</div>
+        <div class="groot" id="aantalSessies">0</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Datum</th>
+          <th>Type</th>
+          <th>Voorgewicht</th>
+          <th>UF-advies</th>
+          <th>Bloeddruk</th>
+          <th>Hartslag</th>
+          <th>Bron</th>
+          <th>Actie</th>
+        </tr>
+      </thead>
+      <tbody id="tabelBody">
+        <tr><td colspan="8">Gegevens laden...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    import { db, dialyseRef, ref, onValue, remove, berekenUfAdvies } from "./firebase-config.js";
+
+    window.verwijderSessie = function(id) {
+      remove(ref(db, `dialyse/${id}`));
+    };
+
+    onValue(dialyseRef, (snapshot) => {
+      const tbody = document.getElementById("tabelBody");
+      const data = snapshot.val();
+
+      if (!data) {
+        tbody.innerHTML = '<tr><td colspan="8">Nog geen dialysesessies gevonden.</td></tr>';
+        document.getElementById("laatsteUf").textContent = "-";
+        document.getElementById("laatsteGewicht").textContent = "-";
+        document.getElementById("aantalSessies").textContent = "0";
+        return;
+      }
+
+      const rijen = Object.entries(data)
+        .map(([id, val]) => ({ id, ...val }))
+        .sort((a, b) => b.timestamp - a.timestamp);
+
+      document.getElementById("aantalSessies").textContent = String(rijen.length);
+
+      const nieuwste = rijen[0];
+      const nieuwsteUf = berekenUfAdvies(nieuwste.voorgewicht, nieuwste.drooggewicht);
+      document.getElementById("laatsteUf").textContent = `${String(nieuwste.ufAdvies).replace(".", ",")} L`;
+      document.getElementById("laatsteUf").style.color = nieuwsteUf ? nieuwsteUf.kleur : "#f8fafc";
+      document.getElementById("laatsteGewicht").textContent = `${String(nieuwste.voorgewicht).replace(".", ",")} kg`;
+
+      tbody.innerHTML = rijen.map(r => {
+        const advies = berekenUfAdvies(r.voorgewicht, r.drooggewicht) || { kleur: "#94a3b8" };
+        const datumTekst = r.type === "Nachtdialyse" && r.datumEind && r.datumEind !== r.datumStart
+          ? `${r.datumStart} → ${r.datumEind}`
+          : r.datumStart;
+
+        return `
+          <tr>
+            <td>${datumTekst}</td>
+            <td>${r.type || "-"}</td>
+            <td>${String(r.voorgewicht).replace(".", ",")} kg</td>
+            <td><span class="badge" style="background:${advies.kleur};">${String(r.ufAdvies).replace(".", ",")} L</span></td>
+            <td>${r.bloeddruk || "-"}</td>
+            <td>${r.hartslag || "-"}</td>
+            <td>${r.bron || "-"}</td>
+            <td><button class="wis" onclick="verwijderSessie('${r.id}')">Wis</button></td>
+          </tr>
+        `;
+      }).join("");
+    });
+  </script>
+</body>
+</html>
