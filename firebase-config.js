@@ -29,10 +29,10 @@ export function berekenUfAdvies(voorgewicht, drooggewicht = DROOGGEWICHT) {
   let kleur = "#22c55e"; // groen (< 4.0)
   let status = "Normaal (< 4,0 L)";
   if (uf >= 4.5) {
-    kleur = "#ef4444"; // rood (>= 4.5)
+    kleur = "#ef4444"; // rood (>= 4,5)
     status = "Hoog (>= 4,5 L)";
   } else if (uf >= 4.0) {
-    kleur = "#f59e0b"; // oranje (>= 4.0)
+    kleur = "#f59e0b"; // oranje (>= 4,0)
     status = "Aandacht (>= 4,0 L)";
   }
 
