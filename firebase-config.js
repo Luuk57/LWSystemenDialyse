@@ -27,13 +27,13 @@ export function berekenUfAdvies(voorgewicht, drooggewicht = DROOGGEWICHT) {
   if (!wg || !dw) return null;
   const uf = Number((wg - dw + EXTRA_BUFFER).toFixed(2));
 
-  let kleur = "#22c55e"; // groen (< 4.0)
+  let kleur = "#107c10"; // Metro Groen (< 4.0)
   let status = "Normaal (< 4,0 L)";
   if (uf >= 4.5) {
-    kleur = "#ef4444"; // rood (>= 4.5)
+    kleur = "#d13438"; // Metro Rood (>= 4.5)
     status = "Hoog (>= 4,5 L)";
   } else if (uf >= 4.0) {
-    kleur = "#f59e0b"; // oranje (>= 4.0)
+    kleur = "#ff8c00"; // Metro Oranje (>= 4.0)
     status = "Aandacht (>= 4,0 L)";
   }
 
