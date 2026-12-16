@@ -1,6 +1,6 @@
 // firebase-config.js
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCgLAs-YUpWF1YnBkCaWQ6CNjIoo38KvQI",
@@ -14,29 +14,30 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-const dialyseRef = ref(db, "dialyse");
 
-// Standaardinstellingen voor dialyse
+export const planningRef = ref(db, "dialysePlanning");
+export const sessiesRef = ref(db, "dialyseSessies");
+
 export const DROOGGEWICHT = 109;
 export const EXTRA_BUFFER = 0.3;
 
 export function berekenUfAdvies(voorgewicht, drooggewicht = DROOGGEWICHT) {
-  const wg = Number(voorgewicht);
-  const dw = Number(drooggewicht);
+  const wg = Number(String(voorgewicht).replace(",", "."));
+  const dw = Number(String(drooggewicht).replace(",", "."));
   if (!wg || !dw) return null;
   const uf = Number((wg - dw + EXTRA_BUFFER).toFixed(2));
 
   let kleur = "#22c55e"; // groen (< 4.0)
   let status = "Normaal (< 4,0 L)";
   if (uf >= 4.5) {
-    kleur = "#ef4444"; // rood (>= 4,5)
+    kleur = "#ef4444"; // rood (>= 4.5)
     status = "Hoog (>= 4,5 L)";
   } else if (uf >= 4.0) {
-    kleur = "#f59e0b"; // oranje (>= 4,0)
+    kleur = "#f59e0b"; // oranje (>= 4.0)
     status = "Aandacht (>= 4,0 L)";
   }
 
   return { uf, kleur, status };
 }
 
-export { db, dialyseRef, ref, push, onValue, remove };
+export { db, ref, push, onValue, remove, update };
