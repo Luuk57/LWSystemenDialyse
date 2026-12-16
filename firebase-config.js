@@ -3,13 +3,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAMKGa3eAuRdYUZT3HBsfINif22XERpc0E",
-  authDomain: "lwsysteen.firebaseapp.com",
-  databaseURL: "https://lwsysteen-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "lwsysteen",
-  storageBucket: "lwsysteen.firebasestorage.app",
-  messagingSenderId: "46144099117",
-  appId: "1:46144099117:web:265eb7f9b1d3881530b9a4"
+  apiKey: "AIzaSyCgLAs-YUpWF1YnBkCaWQ6CNjIoo38KvQI",
+  authDomain: "lwsystemen.firebaseapp.com",
+  databaseURL: "https://lwsystemen-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "lwsystemen",
+  storageBucket: "lwsystemen.firebasestorage.app",
+  messagingSenderId: "147714882526",
+  appId: "1:147714882526:web:bff743d26ad18357c97b4f"
 };
 
 const app = initializeApp(firebaseConfig);
