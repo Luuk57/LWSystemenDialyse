@@ -535,7 +535,7 @@
         <div class="klok-onder-actie">
           <button type="button" class="btn-start-groot" id="klokStartKnop" onclick="toggleSessieKlok()">Start</button>
           <div class="sessie-klok-status" id="sessieKlokStatus">Geen actieve sessie</div>
-          <div class="sessie-klok-sub" id="sessieKlokSub">Loopt vooruit van start naar eind; gele LED's worden groen</div>
+          <div class="sessie-klok-sub" id="sessieKlokSub">LED's houden rekening met uren (10 min per LED) en lopen vooruit</div>
         </div>
       </div>
 
@@ -877,7 +877,7 @@
         cdLabelEl.textContent = "Verstreken / Tijd tot eind";
         cdVensterEl.textContent = "Geen start/eindtijd actief";
         statusEl.textContent = "Geen actieve sessie";
-        subEl.textContent = "Loopt vooruit van start naar eind; gele LED's worden groen";
+        subEl.textContent = "LED's houden rekening met uren (10 min per LED) en lopen vooruit";
         document.getElementById("blok1Waarde").textContent = "Geen sessie";
         document.getElementById("blok1Sub").textContent = "Klik voor planning";
         window.verversUfBlokken();
@@ -891,22 +891,24 @@
       const nuMs = Date.now();
       const totaleDuurMs = Math.max(60000, stopMs - startMs);
 
-      const startTijdStr = new Date(startMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+      const startDatum = new Date(startMs);
+      const startTijdStr = startDatum.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
       const stopTijdStr = new Date(stopMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-      cdVensterEl.textContent = `Vooruit van ${startTijdStr} naar ${stopTijdStr}`;
+      const duurUren = totaleDuurMs / 3600000;
+
+      cdVensterEl.textContent = `Vooruit van ${startTijdStr} naar ${stopTijdStr} (${fmtNl(duurUren, 1)}u)`;
       document.getElementById("blok1Waarde").textContent = `${startTijdStr} – ${stopTijdStr}`;
       document.getElementById("blok1Sub").textContent = `${actieveSessieItem.type || "Sessie"} · ${actieveSessieItem.status || "Gepland"}`;
 
-      const startMin = new Date(startMs).getMinutes();
-      const stopMin = new Date(stopMs).getMinutes();
+      // Rekening houden met uren: 60 LED's over 10 uur = 10 minuten per LED (6 LED's per uur)
+      const minutenPerLed = 10;
+      const totaalMinuten = totaleDuurMs / 60000;
+      const aantalSessieLeds = Math.min(60, Math.max(1, Math.round(totaalMinuten / minutenPerLed)));
 
-      let aantalSessieLeds;
-      if (totaleDuurMs >= 60 * 60000) {
-        aantalSessieLeds = ((stopMin - startMin) % 60 + 60) % 60;
-        if (aantalSessieLeds === 0) aantalSessieLeds = 60;
-      } else {
-        aantalSessieLeds = Math.min(60, Math.max(1, Math.round(totaleDuurMs / 60000)));
-      }
+      // Startpositie op 12-uurs wijzerplaat: elk uur = 5 LED's, elke 10 min = 1 LED
+      const uurOp12 = startDatum.getHours() % 12;
+      const minInUur = startDatum.getMinutes();
+      const startLedIndex = Math.round((uurOp12 * 60 + minInUur) / minutenPerLed) % 60;
 
       // Voortgang loopt vooruit van startMs naar stopMs (0 -> 1)
       const verstrekenVooruitMs = Math.max(0, Math.min(totaleDuurMs, nuMs - startMs));
@@ -917,9 +919,8 @@
 
       const sessieLedIndices = new Set();
       for (let k = 0; k < aantalSessieLeds; k++) {
-        const ledIdx = ((startMin + k) % 60 + 60) % 60;
+        const ledIdx = ((startLedIndex + k) % 60 + 60) % 60;
         sessieLedIndices.add(ledIdx);
-        // Vanaf startpositie met de klok mee: verlopen deel groen, resterende deel geel
         zetLedKleur(ledIdx, k < aantalGroen ? "groen" : "geel");
       }
 
@@ -936,7 +937,7 @@
         cdEl.textContent = formatDuur(startMs - nuMs);
         cdEl.classList.remove("actief");
         cdLabelEl.textContent = "Start over";
-        statusEl.textContent = `Sessie-LED's geel (${startTijdStr} → ${stopTijdStr})`;
+        statusEl.textContent = `Sessieblok geel (${aantalSessieLeds} LED's · ${fmtNl(duurUren, 1)}u)`;
         subEl.textContent = "Kleurt vooruit groen vanaf starttijd";
         window.verversUfBlokken();
         return;
@@ -945,8 +946,8 @@
       cdEl.textContent = formatDuur(verstrekenVooruitMs);
       cdEl.classList.add("actief");
       cdLabelEl.textContent = nuMs >= stopMs ? "Sessie voltooid" : `Verstreken (${startTijdStr} → ${stopTijdStr})`;
-      statusEl.textContent = `${aantalGroen} van ${aantalSessieLeds} gele LED's groen`;
-      subEl.textContent = `Vooruit van ${startTijdStr} naar ${stopTijdStr}`;
+      statusEl.textContent = `${aantalGroen} van ${aantalSessieLeds} sessie-LED's groen (${fmtNl(duurUren, 1)}u)`;
+      subEl.textContent = `10 min per LED · Vooruit van ${startTijdStr} naar ${stopTijdStr}`;
       window.verversUfBlokken();
     }
 
