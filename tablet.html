@@ -14,12 +14,10 @@
       --w11-border-strong: rgba(255, 255, 255, 0.18);
       --w11-text: #f4f4f5;
       --w11-muted: #a1a1aa;
-      --w11-accent: #60cdff;
       --w11-accent-deep: #0067c0;
       --w11-green: #16a34a;
       --w11-led-yellow: #facc15;
-      --w11-led-glow: rgba(250, 204, 21, 0.72);
-      --w11-led-off: rgba(250, 204, 21, 0.14);
+      --w11-led-glow: rgba(250, 204, 21, 0.78);
       --w11-radius: 12px;
     }
 
@@ -73,9 +71,8 @@
       width: min(74vw, 520px);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
-      background:
-        radial-gradient(circle at center, #1b1b21 0%, #111115 72%, #0c0c0f 100%);
-      border: 2px solid rgba(250, 204, 21, 0.25);
+      background: radial-gradient(circle at center, #1b1b21 0%, #111115 72%, #0c0c0f 100%);
+      border: 2px solid rgba(250, 204, 21, 0.35);
       box-shadow:
         0 0 40px rgba(0, 0, 0, 0.65),
         inset 0 0 36px rgba(0, 0, 0, 0.8);
@@ -91,41 +88,22 @@
       overflow: visible;
     }
 
-    .led-element {
-      transition: fill 0.08s linear, filter 0.08s linear, opacity 0.08s linear;
-    }
-
-    .led-aan {
-      fill: var(--w11-led-yellow);
-      filter: drop-shadow(0 0 5px var(--w11-led-glow));
-    }
-
-    .led-uur-aan {
-      fill: #fde047;
-      filter: drop-shadow(0 0 8px var(--w11-led-glow));
-    }
-
-    .led-uit {
-      fill: var(--w11-led-off);
-    }
-
-    .digitaal-tijd {
+    .sessie-klok-status {
       margin-top: 16px;
-      font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+      font-size: clamp(1.2rem, 2.5vw, 1.85rem);
       font-weight: 600;
-      letter-spacing: 0.04em;
       color: var(--w11-led-yellow);
-      text-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+      text-align: center;
     }
 
-    .digitaal-datum {
+    .sessie-klok-sub {
       margin-top: 4px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       color: var(--w11-muted);
-      text-transform: capitalize;
+      text-align: center;
     }
 
-    /* ZIJ-PANEL MET TEGELS VOOR SNELLE TOEGANG */
+    /* ZIJ-PANEL */
     .zij-paneel {
       display: flex;
       flex-direction: column;
@@ -166,9 +144,7 @@
     }
 
     @media (max-width: 520px) {
-      .tegel-knoppen {
-        grid-template-columns: 1fr;
-      }
+      .tegel-knoppen { grid-template-columns: 1fr; }
     }
 
     .w11-tegel-knop {
@@ -185,25 +161,13 @@
       transition: border-color 0.15s ease, transform 0.12s ease;
     }
 
-    .w11-tegel-knop:hover {
-      border-color: var(--w11-led-yellow);
-    }
+    .w11-tegel-knop:hover { border-color: var(--w11-led-yellow); }
+    .w11-tegel-knop:active { transform: scale(0.99); }
 
-    .w11-tegel-knop:active {
-      transform: scale(0.99);
-    }
+    .tk-titel { font-size: 1.05rem; font-weight: 600; }
+    .tk-sub { font-size: 0.82rem; color: var(--w11-muted); }
 
-    .tk-titel {
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-
-    .tk-sub {
-      font-size: 0.82rem;
-      color: var(--w11-muted);
-    }
-
-    /* WERKBLAD VOOR PLANNING / SESSIE / OVERZICHT / INSTELLINGEN */
+    /* WERKBLAD */
     #werkbladScherm {
       display: none;
       max-width: 1280px;
@@ -215,9 +179,7 @@
       padding: 22px;
     }
 
-    #werkbladScherm.actief {
-      display: block;
-    }
+    #werkbladScherm.actief { display: block; }
 
     .werkblad-kop {
       display: flex;
@@ -230,12 +192,7 @@
       border-bottom: 1px solid var(--w11-border);
     }
 
-    .werkblad-titel {
-      margin: 0;
-      font-size: 1.45rem;
-      font-weight: 600;
-    }
-
+    .werkblad-titel { margin: 0; font-size: 1.45rem; font-weight: 600; }
     .sectie { display: none; }
     .sectie.zichtbaar { display: block; }
 
@@ -265,11 +222,8 @@
       margin-bottom: 12px;
     }
 
-    .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 720px) {
-      .rij-2, .rij-3 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 720px) { .rij-3 { grid-template-columns: 1fr; } }
 
     button.actie-btn {
       border: none;
@@ -284,6 +238,7 @@
     .btn-klok { background: #323238; border: 1px solid var(--w11-border-strong); }
     .btn-blauw { background: var(--w11-accent-deep); }
     .btn-groen { background: var(--w11-green); }
+    .btn-geel { background: #ca8a04; color: #111115; padding: 6px 10px; font-size: 0.82rem; }
     .btn-rood { background: #b91c1c; padding: 6px 10px; font-size: 0.82rem; }
 
     .plan-rij {
@@ -311,7 +266,7 @@
 </head>
 <body>
 
-  <!-- GROOT KLOKSCHERM MET 60 GELE LED'S RONDOM -->
+  <!-- GROOT KLOKSCHERM MET ALLE 60 GELE LED'S AAN -->
   <div id="klokScherm">
     <div class="klok-arena">
       <div class="klok-omlijsting">
@@ -319,32 +274,26 @@
           <g id="ledRingGroep"></g>
           <g id="wijzerplaatGroep"></g>
 
-          <!-- Uurwijzer -->
-          <line id="uurWijzer" x1="220" y1="220" x2="220" y2="122"
-            stroke="#f4f4f5" stroke-width="8" stroke-linecap="round" />
+          <!-- Uurwijzer: alleen zichtbaar wanneer een sessie gestart is -->
+          <line id="uurWijzer" x1="220" y1="220" x2="220" y2="114"
+            stroke="#ffffff" stroke-width="9" stroke-linecap="round"
+            style="display:none; filter: drop-shadow(0 0 6px rgba(255,255,255,0.45));" />
 
-          <!-- Minuutwijzer -->
-          <line id="minuutWijzer" x1="220" y1="220" x2="220" y2="82"
-            stroke="#e4e4e7" stroke-width="5.5" stroke-linecap="round" />
-
-          <!-- Secondewijzer -->
-          <line id="secondeWijzer" x1="220" y1="234" x2="220" y2="66"
-            stroke="#facc15" stroke-width="2.6" stroke-linecap="round" />
-
-          <!-- Middendop -->
-          <circle cx="220" cy="220" r="10" fill="#facc15" stroke="#141418" stroke-width="2.5" />
+          <circle id="uurDop" cx="220" cy="220" r="10"
+            fill="#facc15" stroke="#141418" stroke-width="2.5"
+            style="display:none;" />
         </svg>
       </div>
 
-      <div class="digitaal-tijd" id="digitaalTijd">00:00:00</div>
-      <div class="digitaal-datum" id="digitaalDatum">woensdag 16 december 2026</div>
+      <div class="sessie-klok-status" id="sessieKlokStatus">Geen actieve sessie · Alle 60 gele LED's actief</div>
+      <div class="sessie-klok-sub" id="sessieKlokSub">Geen wijzers weergegeven tot een sessie start</div>
     </div>
 
     <div class="zij-paneel">
       <div class="status-banner">
-        <div class="status-label">Eerstvolgende / Actieve sessie</div>
+        <div class="status-label">Sessie / Planning</div>
         <div class="status-waarde" id="klokVolgendeSessie">Geen geplande sessie</div>
-        <div class="status-sub" id="klokVolgendeDetail">Klik op Planning om sessies in te plannen</div>
+        <div class="status-sub" id="klokVolgendeDetail">Open Planning om een sessie te starten</div>
       </div>
 
       <div class="status-banner">
@@ -356,15 +305,15 @@
       <div class="tegel-knoppen">
         <button class="w11-tegel-knop" onclick="openWerkblad('planning')">
           <span class="tk-titel">Planning</span>
-          <span class="tk-sub">Type, tijden &amp; herhaling</span>
+          <span class="tk-sub">Type, tijden &amp; start sessie</span>
         </button>
         <button class="w11-tegel-knop" onclick="openWerkblad('sessie')">
           <span class="tk-titel">Sessie invullen</span>
-          <span class="tk-sub">Gewicht, UF, medicatie &amp; verslag</span>
+          <span class="tk-sub">Gewicht, UF &amp; verslag</span>
         </button>
         <button class="w11-tegel-knop" onclick="openWerkblad('overzicht')">
           <span class="tk-titel">Overzicht</span>
-          <span class="tk-sub">Sessies, bewerk &amp; PDF</span>
+          <span class="tk-sub">Ingevulde sessies</span>
         </button>
         <button class="w11-tegel-knop" onclick="openWerkblad('instellingen')">
           <span class="tk-titel">Instellingen</span>
@@ -473,16 +422,15 @@
 
   <script type="module">
     import {
-      db, planningRef, sessiesRef, ref, push, onValue, remove, berekenUfAdvies
+      db, planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
     } from "./firebase-config.js";
 
-    // Bouw 60 gele LED's rondom de wijzerplaat
+    // 1. Bouw 60 gele LED's rondom en zet ze DIRECT allemaal aan (klok staat stil)
     const cx = 220;
     const cy = 220;
     const ledStraal = 194;
     const ledGroep = document.getElementById("ledRingGroep");
     const wijzerGroep = document.getElementById("wijzerplaatGroep");
-    const leds = [];
 
     for (let i = 0; i < 60; i++) {
       const hoekRad = ((i * 6) - 90) * (Math.PI / 180);
@@ -500,14 +448,15 @@
       led.setAttribute("y1", y1.toFixed(2));
       led.setAttribute("x2", x2.toFixed(2));
       led.setAttribute("y2", y2.toFixed(2));
+      led.setAttribute("stroke", isUur ? "#fde047" : "#facc15");
       led.setAttribute("stroke-width", breedte);
       led.setAttribute("stroke-linecap", "round");
-      led.setAttribute("class", "led-element led-uit");
+      led.style.filter = isUur
+        ? "drop-shadow(0 0 8px rgba(250, 204, 21, 0.85))"
+        : "drop-shadow(0 0 5px rgba(250, 204, 21, 0.65))";
       ledGroep.appendChild(led);
-      leds.push({ el: led, isUur });
     }
 
-    // Subtiele uurstreepjes binnen de LED-ring
     for (let h = 0; h < 12; h++) {
       const rad = ((h * 30) - 90) * (Math.PI / 180);
       const x1 = cx + 154 * Math.cos(rad);
@@ -525,61 +474,78 @@
       wijzerGroep.appendChild(tick);
     }
 
-    function zetWijzer(el, lengte, achter, hoekGrad) {
+    let actieveSessieItem = null;
+
+    function zetUurWijzerOpTijdstip(dtObj) {
+      const uren = (dtObj.getHours() % 12) + dtObj.getMinutes() / 60;
+      const hoekGrad = uren * 30;
       const rad = (hoekGrad - 90) * (Math.PI / 180);
-      const x2 = cx + lengte * Math.cos(rad);
-      const y2 = cy + lengte * Math.sin(rad);
-      const x1 = cx - achter * Math.cos(rad);
-      const y1 = cy - achter * Math.sin(rad);
-      el.setAttribute("x1", x1.toFixed(2));
-      el.setAttribute("y1", y1.toFixed(2));
-      el.setAttribute("x2", x2.toFixed(2));
-      el.setAttribute("y2", y2.toFixed(2));
+      const lengte = 112;
+      const achter = 18;
+      const wijzer = document.getElementById("uurWijzer");
+      wijzer.setAttribute("x1", (cx - achter * Math.cos(rad)).toFixed(2));
+      wijzer.setAttribute("y1", (cy - achter * Math.sin(rad)).toFixed(2));
+      wijzer.setAttribute("x2", (cx + lengte * Math.cos(rad)).toFixed(2));
+      wijzer.setAttribute("y2", (cy + lengte * Math.sin(rad)).toFixed(2));
     }
 
-    function updateKlok() {
-      const nu = new Date();
-      const sec = nu.getSeconds() + nu.getMilliseconds() / 1000;
-      const min = nu.getMinutes() + sec / 60;
-      const uur = (nu.getHours() % 12) + min / 60;
+    function updateSessieUurwijzer() {
+      const wijzer = document.getElementById("uurWijzer");
+      const dop = document.getElementById("uurDop");
+      const statusEl = document.getElementById("sessieKlokStatus");
+      const subEl = document.getElementById("sessieKlokSub");
 
-      zetWijzer(document.getElementById("uurWijzer"), 98, 16, uur * 30);
-      zetWijzer(document.getElementById("minuutWijzer"), 138, 20, min * 6);
-      zetWijzer(document.getElementById("secondeWijzer"), 156, 26, sec * 6);
+      if (!actieveSessieItem || !actieveSessieItem.startDatumTijd) {
+        wijzer.style.display = "none";
+        dop.style.display = "none";
+        statusEl.textContent = "Geen gestarte sessie · Alle 60 gele LED's actief";
+        subEl.textContent = "Zodra een sessie start verschijnt de uurwijzer en verspringt elke minuut tot stop";
+        return;
+      }
 
-      const actieveSec = Math.floor(sec);
-      leds.forEach((item, idx) => {
-        const aan = idx <= actieveSec;
-        item.el.setAttribute("stroke", aan
-          ? (item.isUur ? "#fde047" : "#facc15")
-          : "rgba(250, 204, 21, 0.14)");
-        item.el.style.filter = aan
-          ? (item.isUur ? "drop-shadow(0 0 8px rgba(250,204,21,0.85))" : "drop-shadow(0 0 5px rgba(250,204,21,0.65))")
-          : "none";
-      });
+      const startMs = new Date(actieveSessieItem.startDatumTijd).getTime();
+      const stopMs = actieveSessieItem.stopDatumTijd
+        ? new Date(actieveSessieItem.stopDatumTijd).getTime()
+        : startMs + 4 * 3600000;
+      const nuMs = Date.now();
 
-      document.getElementById("digitaalTijd").textContent = nu.toLocaleTimeString("nl-NL", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-      document.getElementById("digitaalDatum").textContent = nu.toLocaleDateString("nl-NL", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
+      if (Number.isNaN(startMs) || nuMs < startMs) {
+        wijzer.style.display = "none";
+        dop.style.display = "none";
+        statusEl.textContent = "Sessie nog niet gestart · Alle 60 gele LED's actief";
+        subEl.textContent = `Start gepland op ${actieveSessieItem.startDatumTijd.replace("T", " ")}`;
+        return;
+      }
 
-      requestAnimationFrame(updateKlok);
+      // Sessie is gestart: uurwijzer staat op start en verspringt elke minuut tot stoptijd
+      const effectieveMs = Math.min(nuMs, stopMs);
+      const verstrekenMinuten = Math.max(0, Math.floor((effectieveMs - startMs) / 60000));
+      const huidigePositieDatum = new Date(startMs + verstrekenMinuten * 60000);
+
+      zetUurWijzerOpTijdstip(huidigePositieDatum);
+      wijzer.style.display = "block";
+      dop.style.display = "block";
+
+      const stopTekst = actieveSessieItem.stopDatumTijd
+        ? actieveSessieItem.stopDatumTijd.replace("T", " ")
+        : new Date(stopMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+
+      if (nuMs >= stopMs) {
+        statusEl.textContent = `Stoptijd bereikt (${stopTekst})`;
+        subEl.textContent = "Uurwijzer staat op stoptijd";
+      } else {
+        statusEl.textContent = `Sessie actief · ${verstrekenMinuten} min vanaf start`;
+        subEl.textContent = `Start: ${actieveSessieItem.startDatumTijd.replace("T", " ")} · Stop: ${stopTekst}`;
+      }
     }
 
-    requestAnimationFrame(updateKlok);
+    // Controleer elke minuut (en elke 5 seconden) of de uurwijzer een minuut moet verspringen
+    setInterval(updateSessieUurwijzer, 5000);
 
     // Drooggewicht standaard op 118 kg
     const DROOG_KEY = "dialyse_drooggewicht_kg";
     function leesDroog() {
-      const opgeslagen = localStorage.getItem(DROOG_KEY);
-      const n = Number(String(opgeslagen ?? 118).replace(",", "."));
+      const n = Number(String(localStorage.getItem(DROOG_KEY) ?? 118).replace(",", "."));
       return Number.isFinite(n) && n > 0 ? n : 118;
     }
 
@@ -661,6 +627,19 @@
       setTimeout(() => { document.getElementById("planMelding").textContent = ""; }, 2000);
     };
 
+    window.startSessieNu = async (id, type, stopDatumTijd) => {
+      const nuIso = formatLocal(new Date());
+      const dt = new Date(nuIso);
+      const uren = type === "Nachtdialyse" ? 7.5 : 4;
+      dt.setMinutes(dt.getMinutes() + Math.round(uren * 60));
+      await update(ref(db, `dialysePlanning/${id}`), {
+        status: "Gestart",
+        startDatumTijd: nuIso,
+        stopDatumTijd: stopDatumTijd || formatLocal(dt)
+      });
+      window.sluitWerkblad();
+    };
+
     window.verwijderPlanning = (id) => remove(ref(db, `dialysePlanning/${id}`));
 
     window.slaSessieOp = async () => {
@@ -695,19 +674,30 @@
     onValue(planningRef, (snap) => {
       const val = snap.val() || {};
       const lijst = Object.entries(val).map(([id, v]) => ({ id, ...v })).filter(p => p.status !== "Afgerond");
-      document.getElementById("klokVolgendeSessie").textContent = lijst.length
-        ? `${lijst[0].type} · ${(lijst[0].startDatumTijd || lijst[0].datum).replace("T", " ")}`
+
+      actieveSessieItem = lijst.find(p => p.status === "Gestart" || p.status === "Bezig") || null;
+      updateSessieUurwijzer();
+
+      const toonItem = actieveSessieItem || lijst[0] || null;
+      document.getElementById("klokVolgendeSessie").textContent = toonItem
+        ? `${toonItem.type} (${toonItem.status || "Gepland"})`
         : "Geen geplande sessie";
-      document.getElementById("klokVolgendeDetail").textContent = lijst.length
-        ? `Stop: ${(lijst[0].stopDatumTijd || "").replace("T", " ") || "-"}`
-        : "Klik op Planning om sessies in te plannen";
+      document.getElementById("klokVolgendeDetail").textContent = toonItem
+        ? `Start: ${(toonItem.startDatumTijd || toonItem.datum || "").replace("T", " ")} · Stop: ${(toonItem.stopDatumTijd || "").replace("T", " ") || "-"}`
+        : "Open Planning om een sessie te starten";
 
       const container = document.getElementById("planningLijst");
       container.innerHTML = lijst.length
         ? lijst.map(p => `
             <div class="plan-rij">
-              <div><strong>${p.type}</strong> · ${(p.startDatumTijd || p.datum).replace("T", " ")} &rarr; ${(p.stopDatumTijd || "").slice(11, 16) || ""}</div>
-              <button class="actie-btn btn-rood" onclick="verwijderPlanning('${p.id}')">Wis</button>
+              <div>
+                <strong>${p.type}</strong> · ${(p.startDatumTijd || p.datum).replace("T", " ")} &rarr; ${(p.stopDatumTijd || "").slice(11, 16) || ""}
+                <span style="margin-left:8px;color:#facc15;font-size:0.82rem;">[${p.status || "Gepland"}]</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="actie-btn btn-geel" onclick="startSessieNu('${p.id}', '${p.type}', '${p.stopDatumTijd || ""}')">Start</button>
+                <button class="actie-btn btn-rood" onclick="verwijderPlanning('${p.id}')">Wis</button>
+              </div>
             </div>
           `).join("")
         : `<p style="color:#a1a1aa;">Nog geen sessies gepland.</p>`;
@@ -735,6 +725,7 @@
     });
 
     zetDroog(leesDroog());
+    updateSessieUurwijzer();
   </script>
 </body>
 </html>
