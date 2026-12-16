@@ -60,7 +60,7 @@
     /* Beeldvullend paneel na klikken op een tegel */
     #beeldvullendScherm {
       display: none;
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       background: #242424;
       border: 1px solid #3f3f3f;
@@ -86,14 +86,13 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 1.15fr 1fr;
       gap: 18px;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
 
-    /* Gedeelten die bij elkaar horen */
     .gedeelte-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -137,7 +136,7 @@
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       border: 1px solid #525252;
       background: #121212;
       color: #ffffff;
@@ -146,6 +145,10 @@
     }
     textarea { min-height: 76px; resize: vertical; margin-bottom: 0; }
     .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) {
+      .rij-2, .rij-3 { grid-template-columns: 1fr; }
+    }
 
     button {
       padding: 11px 16px;
@@ -159,8 +162,10 @@
     .btn-terug { background: #383838; }
     .btn-blauw { background: #0078d7; width: 100%; }
     .btn-groen { background: #107c10; width: 100%; padding: 14px; font-size: 1rem; }
-    .btn-klein-rood  { background: #d13438; padding: 6px 12px; font-size: 0.84rem; }
-    .btn-klein-grijs { background: #404040; padding: 6px 12px; font-size: 0.84rem; }
+    .btn-klein-blauw { background: #0078d7; padding: 6px 10px; font-size: 0.82rem; }
+    .btn-klein-rood  { background: #d13438; padding: 6px 10px; font-size: 0.82rem; }
+    .btn-klein-grijs { background: #404040; padding: 6px 10px; font-size: 0.82rem; }
+    .btn-klein-paars { background: #5c2d91; padding: 6px 10px; font-size: 0.82rem; }
 
     .plan-rij {
       display: flex;
@@ -193,6 +198,7 @@
     }
     .uf-groot { font-size: 1.55rem; font-weight: 300; }
 
+    .tabel-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -200,14 +206,25 @@
       border: 1px solid #363636;
     }
     th, td {
-      padding: 11px 13px;
+      padding: 10px 12px;
       text-align: left;
       border-bottom: 1px solid #303030;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      vertical-align: middle;
     }
-    th { background: #121212; color: #cccccc; font-size: 0.82rem; }
+    th { background: #121212; color: #cccccc; font-size: 0.8rem; }
     .uf-cel { display: inline-block; padding: 3px 9px; font-weight: 600; color: #ffffff; }
+    .actie-groep { display: flex; gap: 5px; flex-wrap: wrap; }
     .melding { margin-top: 8px; font-size: 0.9rem; color: #6bb700; min-height: 20px; }
+
+    @media print {
+      body { background: #ffffff; color: #000000; padding: 10px; }
+      #tegelStart, .scherm-kop button, .actie-groep, th:last-child, td:last-child { display: none !important; }
+      #beeldvullendScherm { display: block !important; background: #ffffff; border: none; padding: 0; }
+      table { background: #ffffff; color: #000000; border: 1px solid #888; }
+      th { background: #eeeeee; color: #000000; }
+      td { border-bottom: 1px solid #cccccc; }
+    }
   </style>
 </head>
 <body>
@@ -256,12 +273,12 @@
         <div id="t3A">
           <div class="lt-groot" id="t3Aantal">0</div>
           <div class="lt-titel">Overzicht sessies</div>
-          <div class="lt-sub">Alle ingevulde metingen</div>
+          <div class="lt-sub">Wis · Bewerk · PDF</div>
         </div>
         <div id="t3B" class="verborgen">
           <div class="lt-groot" id="t3Laatste">-</div>
           <div class="lt-titel">Laatste registratie</div>
-          <div class="lt-sub">Klik voor volledige tabel</div>
+          <div class="lt-sub">Klik voor overzicht</div>
         </div>
         <div class="lt-voet">
           <span>LIVE · OVERZICHT</span>
@@ -293,7 +310,10 @@
   <div id="beeldvullendScherm">
     <div class="scherm-kop">
       <h1 class="scherm-titel" id="schermTitel">Planning</h1>
-      <button class="btn-terug" onclick="sluitBeeldvullend()">&larr; Terug naar live tegels</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-klein-paars" id="overzichtPdfBtn" style="display:none;" onclick="exportOverzichtPdf()">PDF Overzicht</button>
+        <button class="btn-terug" onclick="sluitBeeldvullend()">&larr; Terug naar live tegels</button>
+      </div>
     </div>
 
     <!-- ALLEEN PLANNING -->
@@ -303,20 +323,15 @@
           <div class="rij-2">
             <div>
               <label for="planType">Type dialyse</label>
-              <select id="planType" onchange="wisselPlanDatum()">
+              <select id="planType" onchange="bijTypeWijziging()">
                 <option value="Overdag">Overdag</option>
-                <option value="Nachtdialyse">Nachtdialyse (2 datums)</option>
+                <option value="Nachtdialyse">Nachtdialyse</option>
               </select>
             </div>
             <div>
-              <label for="planDatum">Startdatum</label>
-              <input type="date" id="planDatum" onchange="syncEindHerhaling()">
+              <label for="planStartDatum">Start datum</label>
+              <input type="date" id="planStartDatum" onchange="bijStartDatumWijziging()">
             </div>
-          </div>
-
-          <div id="planEindVak" style="display:none;">
-            <label for="planEindDatum">Einddatum sessie (nachtdialyse)</label>
-            <input type="date" id="planEindDatum">
           </div>
 
           <div class="rij-2">
@@ -334,12 +349,26 @@
               </select>
             </div>
             <div id="herhalingEindVak" style="display:none;">
-              <label for="herhalingEindDatum">Einddatum herhaling</label>
+              <label for="herhalingEindDatum">Eind datum herhaling</label>
               <input type="date" id="herhalingEindDatum">
             </div>
           </div>
 
-          <label for="planNotitie">Notitie bij planning</label>
+          <label for="afspraakDatumTijd">Afspraak datum/tijd</label>
+          <input type="datetime-local" id="afspraakDatumTijd" onchange="bijAfspraakWijziging()">
+
+          <div class="rij-2">
+            <div>
+              <label for="startDatumTijd">Start datum/tijd</label>
+              <input type="datetime-local" id="startDatumTijd" onchange="bijStartTijdWijziging()">
+            </div>
+            <div>
+              <label for="stopDatumTijd">Stop datum/tijd</label>
+              <input type="datetime-local" id="stopDatumTijd">
+            </div>
+          </div>
+
+          <label for="planNotitie">Notitie bij planning (optioneel)</label>
           <input type="text" id="planNotitie" placeholder="Bijv. ziekenhuis, thuis, controle...">
 
           <button class="btn-blauw" onclick="voegPlanningToe()">In planning zetten</button>
@@ -356,7 +385,7 @@
     <!-- SESSIE INVULLEN IN BIJ ELKAAR HORENDE GEDEELTEN -->
     <div class="paneel-sectie" id="sectie-sessie">
       <div class="gedeelte-grid">
-        <!-- Gedeelte A: Planning & Tijd -->
+        <!-- Deel 1: Planning & Tijd -->
         <div class="gedeelte-blok">
           <div class="gedeelte-kop">Deel 1 — Planning &amp; Tijd</div>
           <label for="gekozenPlanSelect">Geplande sessie</label>
@@ -367,24 +396,30 @@
           <div class="rij-2">
             <div>
               <label for="sessieType">Type dialyse</label>
-              <select id="sessieType" onchange="wisselSessieDatum()">
+              <select id="sessieType" onchange="herberekenSessieStop()">
                 <option value="Overdag">Overdag</option>
-                <option value="Nachtdialyse">Nachtdialyse (2 datums)</option>
+                <option value="Nachtdialyse">Nachtdialyse</option>
               </select>
             </div>
             <div>
-              <label for="sessieDatum">Startdatum</label>
-              <input type="date" id="sessieDatum">
+              <label for="sessieStartTijd">Start datum/tijd</label>
+              <input type="datetime-local" id="sessieStartTijd" onchange="herberekenSessieStop()">
             </div>
           </div>
 
-          <div id="sessieEindVak" style="display:none;margin-bottom:0;">
-            <label for="sessieEindDatum">Einddatum</label>
-            <input type="date" id="sessieEindDatum" style="margin-bottom:0;">
+          <div class="rij-2" style="margin-bottom:0;">
+            <div>
+              <label for="sessieStopTijd">Stop datum/tijd</label>
+              <input type="datetime-local" id="sessieStopTijd" style="margin-bottom:0;">
+            </div>
+            <div>
+              <label for="sessieAfspraakTijd">Afspraak datum/tijd</label>
+              <input type="datetime-local" id="sessieAfspraakTijd" style="margin-bottom:0;">
+            </div>
           </div>
         </div>
 
-        <!-- Gedeelte B: Gewicht & UF -->
+        <!-- Deel 2: Gewicht & UF -->
         <div class="gedeelte-blok groen">
           <div class="gedeelte-kop">Deel 2 — Gewicht &amp; UF</div>
           <div class="rij-2">
@@ -410,7 +445,7 @@
           </div>
         </div>
 
-        <!-- Gedeelte C: Controles (Bloeddruk & Hartslag) -->
+        <!-- Deel 3: Controles -->
         <div class="gedeelte-blok paars">
           <div class="gedeelte-kop">Deel 3 — Controles (BD &amp; Hartslag)</div>
           <div class="rij-2" style="margin-bottom:0;">
@@ -425,7 +460,7 @@
           </div>
         </div>
 
-        <!-- Gedeelte D: Verloop & Waarnemingen -->
+        <!-- Deel 4: Verloop & Waarnemingen -->
         <div class="gedeelte-blok oranje">
           <div class="gedeelte-kop">Deel 4 — Verloop &amp; Waarnemingen</div>
           <label for="sessieNotitie">Aantekeningen tijdens de sessie</label>
@@ -433,31 +468,31 @@
         </div>
       </div>
 
-      <button class="btn-groen" onclick="slaSessieOp()">Sessie opslaan</button>
+      <button class="btn-groen" id="opslaanSessieKnop" onclick="slaSessieOp()">Sessie opslaan</button>
       <div class="melding" id="sessieMelding"></div>
     </div>
 
     <!-- ALLEEN OVERZICHT -->
     <div class="paneel-sectie" id="sectie-overzicht">
-      <table>
-        <thead>
-          <tr>
-            <th>Datum</th>
-            <th>Type</th>
-            <th>Voorgewicht</th>
-            <th>UF-advies</th>
-            <th>UF ingesteld</th>
-            <th>Bloeddruk</th>
-            <th>Hartslag</th>
-            <th>Notitie</th>
-            <th>Bron</th>
-            <th>Actie</th>
-          </tr>
-        </thead>
-        <tbody id="tabelBody">
-          <tr><td colspan="10">Laden...</td></tr>
-        </tbody>
-      </table>
+      <div class="tabel-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Datum / Tijd</th>
+              <th>Type</th>
+              <th>Voorgewicht</th>
+              <th>UF-advies</th>
+              <th>Bloeddruk</th>
+              <th>Hartslag</th>
+              <th>Notitie</th>
+              <th>Acties</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody">
+            <tr><td colspan="8">Laden...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -477,7 +512,7 @@
 
     const titels = {
       planning: "Planning & Herhaling",
-      sessie: "Invullen tijdens sessie (in gedeelten)",
+      sessie: "Invullen tijdens sessie",
       overzicht: "Overzicht sessies"
     };
 
@@ -486,6 +521,7 @@
       const scherm = document.getElementById("beeldvullendScherm");
       scherm.classList.add("actief");
       document.getElementById("schermTitel").textContent = titels[sectie] || "Dialyse";
+      document.getElementById("overzichtPdfBtn").style.display = sectie === "overzicht" ? "inline-block" : "none";
       document.querySelectorAll(".paneel-sectie").forEach(el => el.classList.remove("zichtbaar"));
       document.getElementById(`sectie-${sectie}`).classList.add("zichtbaar");
     };
@@ -495,58 +531,73 @@
       document.getElementById("tegelStart").style.display = "block";
     };
 
-    function formatIso(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function formatIsoDate(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     }
-    function parseIso(s) {
+
+    function formatLocalDateTime(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function parseIsoDate(s) {
       const [y, m, d] = s.split("-").map(Number);
       return new Date(y, m - 1, d);
     }
-    function dagenVerschil(a, b) {
-      return Math.round((parseIso(b) - parseIso(a)) / 86400000);
+
+    function voegUrenToeAanLocal(localStr, uren) {
+      if (!localStr) return "";
+      const dt = new Date(localStr);
+      if (Number.isNaN(dt.getTime())) return "";
+      dt.setMinutes(dt.getMinutes() + Math.round(uren * 60));
+      return formatLocalDateTime(dt);
     }
+
     function voegDagenToe(s, dagen) {
-      const d = parseIso(s);
+      const d = parseIsoDate(s);
       d.setDate(d.getDate() + dagen);
-      return formatIso(d);
+      return formatIsoDate(d);
     }
+
     function voegMaandenToe(s, maanden) {
-      const d = parseIso(s);
+      const d = parseIsoDate(s);
       const dag = d.getDate();
       d.setDate(1);
       d.setMonth(d.getMonth() + maanden);
       const maxD = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
       d.setDate(Math.min(dag, maxD));
-      return formatIso(d);
+      return formatIsoDate(d);
     }
+
     function voegJarenToe(s, jaren) {
-      const d = parseIso(s);
+      const d = parseIsoDate(s);
       const m = d.getMonth();
       const dag = d.getDate();
       d.setFullYear(d.getFullYear() + jaren);
       d.setMonth(m);
       const maxD = new Date(d.getFullYear(), m + 1, 0).getDate();
       d.setDate(Math.min(dag, maxD));
-      return formatIso(d);
+      return formatIsoDate(d);
     }
 
     function bouwHerhaalDatums(startIso, herhaling, eindIso) {
       if (herhaling === "Geen" || !eindIso || eindIso < startIso) return [startIso];
       const uit = [];
-      const eind = parseIso(eindIso);
+      const eind = parseIsoDate(eindIso);
       if (["Elke dag", "Om de dag", "Ma-wo-vrij", "Di-do-za", "Wekelijks"].includes(herhaling)) {
         const stap = herhaling === "Om de dag" ? 2 : herhaling === "Wekelijks" ? 7 : 1;
-        let cur = parseIso(startIso);
+        let cur = parseIsoDate(startIso);
         while (cur <= eind) {
           const w = cur.getDay();
           if (herhaling === "Ma-wo-vrij") {
-            if ([1, 3, 5].includes(w)) uit.push(formatIso(cur));
+            if ([1, 3, 5].includes(w)) uit.push(formatIsoDate(cur));
             cur.setDate(cur.getDate() + 1);
           } else if (herhaling === "Di-do-za") {
-            if ([2, 4, 6].includes(w)) uit.push(formatIso(cur));
+            if ([2, 4, 6].includes(w)) uit.push(formatIsoDate(cur));
             cur.setDate(cur.getDate() + 1);
           } else {
-            uit.push(formatIso(cur));
+            uit.push(formatIsoDate(cur));
             cur.setDate(cur.getDate() + stap);
           }
         }
@@ -554,53 +605,96 @@
         let i = 0;
         while (true) {
           const k = voegMaandenToe(startIso, i++);
-          if (parseIso(k) > eind) break;
+          if (parseIsoDate(k) > eind) break;
           uit.push(k);
         }
       } else if (herhaling === "Jaarlijks") {
         let i = 0;
         while (true) {
           const k = voegJarenToe(startIso, i++);
-          if (parseIso(k) > eind) break;
+          if (parseIsoDate(k) > eind) break;
           uit.push(k);
         }
       }
       return uit.length ? uit : [startIso];
     }
 
-    const vandaag = formatIso(new Date());
-    document.getElementById("planDatum").value = vandaag;
-    document.getElementById("planEindDatum").value = vandaag;
-    document.getElementById("herhalingEindDatum").value = voegDagenToe(vandaag, 14);
-    document.getElementById("sessieDatum").value = vandaag;
-    document.getElementById("sessieEindDatum").value = vandaag;
+    function stopDuurUren(type) {
+      return type === "Nachtdialyse" ? 7.5 : 4;
+    }
+
+    // Initiële waarden planning
+    const nu = new Date();
+    const vandaagIso = formatIsoDate(nu);
+    const standaardAfspraak = `${vandaagIso}T08:00`;
+
+    document.getElementById("planStartDatum").value = vandaagIso;
+    document.getElementById("herhalingEindDatum").value = voegDagenToe(vandaagIso, 14);
+    document.getElementById("afspraakDatumTijd").value = standaardAfspraak;
+    document.getElementById("startDatumTijd").value = standaardAfspraak;
+    document.getElementById("stopDatumTijd").value = voegUrenToeAanLocal(standaardAfspraak, stopDuurUren("Overdag"));
+
+    document.getElementById("sessieStartTijd").value = standaardAfspraak;
+    document.getElementById("sessieAfspraakTijd").value = standaardAfspraak;
+    document.getElementById("sessieStopTijd").value = voegUrenToeAanLocal(standaardAfspraak, stopDuurUren("Overdag"));
 
     let actuelePlanning = {};
+    let actueleSessies = {};
     let geselecteerdePlanId = "";
+    let bewerkSessieId = "";
 
-    window.wisselPlanDatum = () => {
-      document.getElementById("planEindVak").style.display =
-        document.getElementById("planType").value === "Nachtdialyse" ? "block" : "none";
+    window.bijAfspraakWijziging = function() {
+      const afspraakVal = document.getElementById("afspraakDatumTijd").value;
+      if (!afspraakVal) return;
+      document.getElementById("startDatumTijd").value = afspraakVal;
+      const type = document.getElementById("planType").value;
+      document.getElementById("stopDatumTijd").value = voegUrenToeAanLocal(afspraakVal, stopDuurUren(type));
     };
-    window.wisselHerhaling = () => {
+
+    window.bijStartTijdWijziging = function() {
+      const startVal = document.getElementById("startDatumTijd").value;
+      if (!startVal) return;
+      const type = document.getElementById("planType").value;
+      document.getElementById("stopDatumTijd").value = voegUrenToeAanLocal(startVal, stopDuurUren(type));
+    };
+
+    window.bijTypeWijziging = function() {
+      const startVal = document.getElementById("startDatumTijd").value || document.getElementById("afspraakDatumTijd").value;
+      if (!startVal) return;
+      const type = document.getElementById("planType").value;
+      document.getElementById("stopDatumTijd").value = voegUrenToeAanLocal(startVal, stopDuurUren(type));
+    };
+
+    window.bijStartDatumWijziging = function() {
+      const d = document.getElementById("planStartDatum").value;
+      if (!d) return;
+      if (document.getElementById("herhalingEindDatum").value < d) {
+        document.getElementById("herhalingEindDatum").value = voegDagenToe(d, 14);
+      }
+      const huidigeTijd = (document.getElementById("afspraakDatumTijd").value || `${d}T08:00`).slice(11, 16) || "08:00";
+      const nieuwAfspraak = `${d}T${huidigeTijd}`;
+      document.getElementById("afspraakDatumTijd").value = nieuwAfspraak;
+      document.getElementById("startDatumTijd").value = nieuwAfspraak;
+      document.getElementById("stopDatumTijd").value = voegUrenToeAanLocal(nieuwAfspraak, stopDuurUren(document.getElementById("planType").value));
+    };
+
+    window.wisselHerhaling = function() {
       const h = document.getElementById("herhalingKeuze").value;
       document.getElementById("herhalingEindVak").style.display = h !== "Geen" ? "block" : "none";
-      if (h !== "Geen" && document.getElementById("herhalingEindDatum").value < document.getElementById("planDatum").value) {
-        document.getElementById("herhalingEindDatum").value = voegDagenToe(document.getElementById("planDatum").value, 14);
+      if (h !== "Geen" && document.getElementById("herhalingEindDatum").value < document.getElementById("planStartDatum").value) {
+        document.getElementById("herhalingEindDatum").value = voegDagenToe(document.getElementById("planStartDatum").value, 14);
       }
     };
-    window.syncEindHerhaling = () => {
-      const s = document.getElementById("planDatum").value;
-      if (!s) return;
-      if (document.getElementById("planEindDatum").value < s) document.getElementById("planEindDatum").value = s;
-      if (document.getElementById("herhalingEindDatum").value < s) document.getElementById("herhalingEindDatum").value = voegDagenToe(s, 14);
-    };
-    window.wisselSessieDatum = () => {
-      document.getElementById("sessieEindVak").style.display =
-        document.getElementById("sessieType").value === "Nachtdialyse" ? "block" : "none";
+
+    window.herberekenSessieStop = function() {
+      const startVal = document.getElementById("sessieStartTijd").value;
+      const type = document.getElementById("sessieType").value;
+      if (startVal) {
+        document.getElementById("sessieStopTijd").value = voegUrenToeAanLocal(startVal, stopDuurUren(type));
+      }
     };
 
-    window.updateUf = () => {
+    window.updateUf = function() {
       const res = berekenUfAdvies(document.getElementById("voorgewicht").value, document.getElementById("drooggewicht").value);
       const balk = document.getElementById("ufBalk");
       if (!res) {
@@ -614,55 +708,83 @@
       balk.style.borderLeftColor = res.kleur;
     };
 
-    window.voegPlanningToe = async () => {
+    window.voegPlanningToe = async function() {
       const type = document.getElementById("planType").value;
-      const datum = document.getElementById("planDatum").value;
-      const eindSessie = type === "Nachtdialyse" ? document.getElementById("planEindDatum").value : datum;
+      const startDatum = document.getElementById("planStartDatum").value;
       const herhaling = document.getElementById("herhalingKeuze").value;
       const eindHerhaling = document.getElementById("herhalingEindDatum").value;
+      const afspraakDT = document.getElementById("afspraakDatumTijd").value;
+      const startDT = document.getElementById("startDatumTijd").value || afspraakDT;
+      const stopDT = document.getElementById("stopDatumTijd").value || voegUrenToeAanLocal(startDT, stopDuurUren(type));
       const notitie = document.getElementById("planNotitie").value.trim();
-      if (!datum) return;
 
-      const duur = type === "Nachtdialyse" && eindSessie >= datum ? dagenVerschil(datum, eindSessie) : 0;
-      const datums = bouwHerhaalDatums(datum, herhaling, eindHerhaling);
+      if (!startDatum) return;
+
+      const datums = bouwHerhaalDatums(startDatum, herhaling, eindHerhaling);
       const reeksId = datums.length > 1 ? `reeks_${Date.now()}` : null;
 
+      const baseStartDate = new Date(startDT);
+      const baseStopDate = new Date(stopDT);
+      const baseAfspraakDate = new Date(afspraakDT || startDT);
+      const offsetStartMin = Math.round((baseStartDate - parseIsoDate(startDatum)) / 60000);
+      const offsetStopMin = Math.round((baseStopDate - parseIsoDate(startDatum)) / 60000);
+      const offsetAfspraakMin = Math.round((baseAfspraakDate - parseIsoDate(startDatum)) / 60000);
+
       for (const dIso of datums) {
+        const dagStartObj = parseIsoDate(dIso);
+        const sDt = formatLocalDateTime(new Date(dagStartObj.getTime() + offsetStartMin * 60000));
+        const eDt = formatLocalDateTime(new Date(dagStartObj.getTime() + offsetStopMin * 60000));
+        const aDt = formatLocalDateTime(new Date(dagStartObj.getTime() + offsetAfspraakMin * 60000));
+
         await push(planningRef, {
           reeksId,
           type,
           datum: dIso,
-          eindDatum: type === "Nachtdialyse" ? voegDagenToe(dIso, duur) : dIso,
+          eindDatum: eDt.slice(0, 10),
+          afspraakDatumTijd: aDt,
+          startDatumTijd: sDt,
+          stopDatumTijd: eDt,
           herhaling,
           notitie,
           status: "Gepland",
           timestamp: Date.now()
         });
       }
+
       document.getElementById("planNotitie").value = "";
-      document.getElementById("planMelding").textContent = datums.length > 1 ? `${datums.length} sessies gepland.` : "Gepland.";
+      document.getElementById("planMelding").textContent =
+        datums.length > 1 ? `${datums.length} sessies in de planning gezet.` : "Toegevoegd aan planning.";
       setTimeout(() => { document.getElementById("planMelding").textContent = ""; }, 2500);
     };
 
-    window.kiesPlanUitSelect = () => {
+    window.kiesPlanUitSelect = function() {
       geselecteerdePlanId = document.getElementById("gekozenPlanSelect").value || "";
       const item = actuelePlanning[geselecteerdePlanId];
       if (!item) return;
+
       document.getElementById("sessieType").value = item.type || "Overdag";
-      window.wisselSessieDatum();
-      document.getElementById("sessieDatum").value = item.datum || vandaag;
-      document.getElementById("sessieEindDatum").value = item.eindDatum || item.datum || vandaag;
+      if (item.afspraakDatumTijd) document.getElementById("sessieAfspraakTijd").value = item.afspraakDatumTijd;
+      if (item.startDatumTijd) {
+        document.getElementById("sessieStartTijd").value = item.startDatumTijd;
+      } else if (item.datum) {
+        document.getElementById("sessieStartTijd").value = `${item.datum}T08:00`;
+      }
+      if (item.stopDatumTijd) {
+        document.getElementById("sessieStopTijd").value = item.stopDatumTijd;
+      } else {
+        window.herberekenSessieStop();
+      }
       if (item.notitie && !document.getElementById("sessieNotitie").value) {
         document.getElementById("sessieNotitie").value = item.notitie;
       }
     };
 
-    window.verwijderPlanning = (id) => {
+    window.verwijderPlanning = function(id) {
       if (geselecteerdePlanId === id) geselecteerdePlanId = "";
       remove(ref(db, `dialysePlanning/${id}`));
     };
 
-    window.verwijderReeks = async (reeksId) => {
+    window.verwijderReeks = async function(reeksId) {
       for (const [id, item] of Object.entries(actuelePlanning)) {
         if (item.reeksId === reeksId) {
           if (geselecteerdePlanId === id) geselecteerdePlanId = "";
@@ -671,7 +793,7 @@
       }
     };
 
-    window.slaSessieOp = async () => {
+    window.slaSessieOp = async function() {
       const wg = Number(String(document.getElementById("voorgewicht").value).replace(",", "."));
       const dw = Number(String(document.getElementById("drooggewicht").value).replace(",", ".")) || 109;
       const melding = document.getElementById("sessieMelding");
@@ -680,26 +802,43 @@
         melding.textContent = "Vul eerst een voorgewicht in.";
         return;
       }
+
       const res = berekenUfAdvies(wg, dw);
       const type = document.getElementById("sessieType").value;
-      const datumStart = document.getElementById("sessieDatum").value;
-      const datumEind = type === "Nachtdialyse" ? document.getElementById("sessieEindDatum").value : datumStart;
+      const startDT = document.getElementById("sessieStartTijd").value || `${vandaagIso}T08:00`;
+      const stopDT = document.getElementById("sessieStopTijd").value || voegUrenToeAanLocal(startDT, stopDuurUren(type));
+      const afspraakDT = document.getElementById("sessieAfspraakTijd").value || startDT;
 
-      await push(sessiesRef, {
+      const payload = {
         planId: geselecteerdePlanId || null,
-        type, datumStart, datumEind,
-        voorgewicht: wg, drooggewicht: dw, ufAdvies: res.uf,
+        type,
+        datumStart: startDT.slice(0, 10),
+        datumEind: stopDT.slice(0, 10),
+        startDatumTijd: startDT,
+        stopDatumTijd: stopDT,
+        afspraakDatumTijd: afspraakDT,
+        voorgewicht: wg,
+        drooggewicht: dw,
+        ufAdvies: res.uf,
         ufActueel: document.getElementById("ufActueel").value.trim(),
         bloeddruk: document.getElementById("bloeddruk").value.trim(),
         hartslag: Number(document.getElementById("hartslag").value) || null,
         notitie: document.getElementById("sessieNotitie").value.trim(),
         bron: "Tablet",
         timestamp: Date.now()
-      });
+      };
 
-      if (geselecteerdePlanId && actuelePlanning[geselecteerdePlanId]) {
-        await update(ref(db, `dialysePlanning/${geselecteerdePlanId}`), { status: "Afgerond" });
+      if (bewerkSessieId) {
+        await update(ref(db, `dialyseSessies/${bewerkSessieId}`), payload);
+        bewerkSessieId = "";
+        document.getElementById("opslaanSessieKnop").textContent = "Sessie opslaan";
+      } else {
+        await push(sessiesRef, payload);
+        if (geselecteerdePlanId && actuelePlanning[geselecteerdePlanId]) {
+          await update(ref(db, `dialysePlanning/${geselecteerdePlanId}`), { status: "Afgerond" });
+        }
       }
+
       geselecteerdePlanId = "";
       document.getElementById("gekozenPlanSelect").value = "";
       document.getElementById("voorgewicht").value = "";
@@ -708,26 +847,81 @@
       document.getElementById("ufActueel").value = "";
       document.getElementById("sessieNotitie").value = "";
       window.updateUf();
+
       melding.style.color = "#6bb700";
       melding.textContent = "Opgeslagen!";
       setTimeout(() => { melding.textContent = ""; }, 2500);
     };
 
-    window.verwijderSessie = (id) => remove(ref(db, `dialyseSessies/${id}`));
+    window.bewerkSessie = function(id) {
+      const r = actueleSessies[id];
+      if (!r) return;
+      bewerkSessieId = id;
+      document.getElementById("opslaanSessieKnop").textContent = "Wijzigingen opslaan";
+      document.getElementById("sessieType").value = r.type || "Overdag";
+      if (r.startDatumTijd) document.getElementById("sessieStartTijd").value = r.startDatumTijd;
+      else if (r.datumStart) document.getElementById("sessieStartTijd").value = `${r.datumStart}T08:00`;
+      if (r.stopDatumTijd) document.getElementById("sessieStopTijd").value = r.stopDatumTijd;
+      if (r.afspraakDatumTijd) document.getElementById("sessieAfspraakTijd").value = r.afspraakDatumTijd;
+
+      document.getElementById("voorgewicht").value = r.voorgewicht ?? "";
+      document.getElementById("drooggewicht").value = r.drooggewicht ?? 109;
+      document.getElementById("ufActueel").value = r.ufActueel || "";
+      document.getElementById("bloeddruk").value = r.bloeddruk || "";
+      document.getElementById("hartslag").value = r.hartslag || "";
+      document.getElementById("sessieNotitie").value = r.notitie || "";
+      window.updateUf();
+      window.openBeeldvullend("sessie");
+    };
+
+    window.verwijderSessie = function(id) {
+      remove(ref(db, `dialyseSessies/${id}`));
+    };
+
+    window.exportSessiePdf = function(id) {
+      const r = actueleSessies[id];
+      if (!r) return;
+      const advies = berekenUfAdvies(r.voorgewicht, r.drooggewicht) || { status: "-" };
+      const win = window.open("", "_blank", "width=760,height=640");
+      win.document.write(`
+        <!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Dialyse Sessie PDF</title>
+        <style>body{font-family:"Segoe UI",sans-serif;padding:24px;color:#111;}h1{margin-top:0;}table{width:100%;border-collapse:collapse;}td{padding:8px 10px;border-bottom:1px solid #ddd;}</style></head>
+        <body>
+          <h1>Dialyse Sessierapport</h1>
+          <table>
+            <tr><td><strong>Type dialyse</strong></td><td>${r.type || "-"}</td></tr>
+            <tr><td><strong>Start</strong></td><td>${(r.startDatumTijd || r.datumStart || "-").replace("T", " ")}</td></tr>
+            <tr><td><strong>Stop</strong></td><td>${(r.stopDatumTijd || r.datumEind || "-").replace("T", " ")}</td></tr>
+            <tr><td><strong>Voorgewicht</strong></td><td>${r.voorgewicht ?? "-"} kg</td></tr>
+            <tr><td><strong>Drooggewicht</strong></td><td>${r.drooggewicht ?? 109} kg</td></tr>
+            <tr><td><strong>UF-advies</strong></td><td>${String(r.ufAdvies ?? "-").replace(".", ",")} L (${advies.status})</td></tr>
+            <tr><td><strong>Bloeddruk</strong></td><td>${r.bloeddruk || "-"}</td></tr>
+            <tr><td><strong>Hartslag</strong></td><td>${r.hartslag || "-"}</td></tr>
+            <tr><td><strong>Notitie</strong></td><td>${r.notitie || "-"}</td></tr>
+          </table>
+          <script>window.onload=()=>window.print();<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    };
+
+    window.exportOverzichtPdf = function() {
+      window.print();
+    };
 
     function renderPlanning() {
       const entries = Object.entries(actuelePlanning)
         .map(([id, v]) => ({ id, ...v }))
-        .sort((a, b) => a.datum.localeCompare(b.datum));
+        .sort((a, b) => (a.startDatumTijd || a.datum).localeCompare(b.startDatumTijd || b.datum));
       const open = entries.filter(p => p.status !== "Afgerond");
 
       document.getElementById("t1OpenAantal").textContent = String(open.length);
       if (open.length) {
         const e = open[0];
-        const dat = e.type === "Nachtdialyse" && e.eindDatum && e.eindDatum !== e.datum ? `${e.datum} → ${e.eindDatum}` : e.datum;
-        document.getElementById("t1VolgendeDatum").textContent = dat;
+        document.getElementById("t1VolgendeDatum").textContent = (e.startDatumTijd || e.datum).replace("T", " ");
         document.getElementById("t1VolgendeType").textContent = e.type;
-        document.getElementById("t1VolgendeInfo").textContent = e.notitie || "Eerstvolgende of actieve sessie";
+        document.getElementById("t1VolgendeInfo").textContent =
+          `Stop: ${(e.stopDatumTijd || e.eindDatum || e.datum).replace("T", " ")}${e.notitie ? ` · ${e.notitie}` : ""}`;
       } else {
         document.getElementById("t1VolgendeDatum").textContent = "Geen sessie";
         document.getElementById("t1VolgendeType").textContent = "Planning";
@@ -736,7 +930,7 @@
 
       const sel = document.getElementById("gekozenPlanSelect");
       sel.innerHTML = `<option value="">-- Losse sessie (zonder planning) --</option>` +
-        open.map(p => `<option value="${p.id}">${p.datum} — ${p.type}${p.notitie ? ` (${p.notitie})` : ""}</option>`).join("");
+        open.map(p => `<option value="${p.id}">${(p.startDatumTijd || p.datum).replace("T", " ")} — ${p.type}</option>`).join("");
       sel.value = geselecteerdePlanId;
 
       const lijst = document.getElementById("planningLijst");
@@ -746,11 +940,13 @@
       }
       lijst.innerHTML = entries.map(p => {
         const klaar = p.status === "Afgerond";
-        const dat = p.type === "Nachtdialyse" && p.eindDatum && p.eindDatum !== p.datum ? `${p.datum} → ${p.eindDatum}` : p.datum;
+        const startStr = (p.startDatumTijd || p.datum || "").replace("T", " ");
+        const stopStr = (p.stopDatumTijd || p.eindDatum || p.datum || "").replace("T", " ");
         return `
           <div class="plan-rij ${klaar ? "afgerond" : ""}">
             <div>
-              <strong>${dat}</strong> — ${p.type}${p.herhaling && p.herhaling !== "Geen" ? ` · ${p.herhaling}` : ""}
+              <strong>${p.type}</strong> · Start: ${startStr} → Stop: ${stopStr}
+              ${p.herhaling && p.herhaling !== "Geen" ? ` · ${p.herhaling}` : ""}
               <span class="badge-status ${klaar ? "klaar" : ""}">${p.status || "Gepland"}</span>
               ${p.notitie ? `<div style="font-size:0.84rem;color:#bbbbbb;">${p.notitie}</div>` : ""}
             </div>
@@ -770,35 +966,45 @@
     });
 
     onValue(sessiesRef, (snap) => {
-      const val = snap.val();
+      const val = snap.val() || {};
+      actueleSessies = val;
       const tbody = document.getElementById("tabelBody");
-      if (!val) {
-        tbody.innerHTML = `<tr><td colspan="10">Nog geen sessies ingevuld.</td></tr>`;
+      const rijen = Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.timestamp - a.timestamp);
+
+      if (!rijen.length) {
+        tbody.innerHTML = `<tr><td colspan="8">Nog geen sessies ingevuld.</td></tr>`;
         document.getElementById("t3Aantal").textContent = "0";
         document.getElementById("t3Laatste").textContent = "-";
         document.getElementById("t2LaatsteUf").textContent = "- L";
         return;
       }
-      const rijen = Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.timestamp - a.timestamp);
+
       document.getElementById("t3Aantal").textContent = String(rijen.length);
-      document.getElementById("t3Laatste").textContent = rijen[0].datumStart;
+      document.getElementById("t3Laatste").textContent = rijen[0].datumStart || "-";
       document.getElementById("t2LaatsteUf").textContent = `${String(rijen[0].ufAdvies).replace(".", ",")} L`;
 
       tbody.innerHTML = rijen.map(r => {
         const advies = berekenUfAdvies(r.voorgewicht, r.drooggewicht) || { kleur: "#555555" };
-        const dat = r.type === "Nachtdialyse" && r.datumEind && r.datumEind !== r.datumStart ? `${r.datumStart} → ${r.datumEind}` : r.datumStart;
+        const tijdTekst = r.startDatumTijd
+          ? `${r.startDatumTijd.replace("T", " ")} → ${(r.stopDatumTijd || "").slice(11, 16) || ""}`
+          : r.datumStart || "-";
+
         return `
           <tr>
-            <td>${dat}</td>
+            <td>${tijdTekst}</td>
             <td>${r.type || "-"}</td>
             <td>${String(r.voorgewicht).replace(".", ",")} kg</td>
             <td><span class="uf-cel" style="background:${advies.kleur};">${String(r.ufAdvies).replace(".", ",")} L</span></td>
-            <td>${r.ufActueel || "-"}</td>
             <td>${r.bloeddruk || "-"}</td>
             <td>${r.hartslag || "-"}</td>
             <td>${r.notitie || "-"}</td>
-            <td>${r.bron || "-"}</td>
-            <td><button class="btn-klein-rood" onclick="verwijderSessie('${r.id}')">Wis</button></td>
+            <td>
+              <div class="actie-groep">
+                <button class="btn-klein-rood" onclick="verwijderSessie('${r.id}')">Wis</button>
+                <button class="btn-klein-blauw" onclick="bewerkSessie('${r.id}')">Bewerk</button>
+                <button class="btn-klein-paars" onclick="exportSessiePdf('${r.id}')">PDF</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join("");
