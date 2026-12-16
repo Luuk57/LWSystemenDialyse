@@ -37,7 +37,6 @@
       padding: 18px;
     }
 
-    /* GROOT KLOKSCHERM MET KLOK IN HET MIDDEN */
     #klokScherm {
       max-width: 1360px;
       min-height: calc(100vh - 36px);
@@ -47,7 +46,7 @@
       border-radius: 16px;
       padding: 24px;
       display: grid;
-      grid-template-columns: 1fr minmax(340px, 520px) 1fr;
+      grid-template-columns: 1fr minmax(350px, 520px) 1fr;
       gap: 20px;
       align-items: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
@@ -71,7 +70,6 @@
       width: 100%;
     }
 
-    /* MIDDENKOLOM: KLOK + START-KNOP ONDER DE KLOK */
     .klok-midden {
       display: flex;
       flex-direction: column;
@@ -81,14 +79,15 @@
     }
 
     .klok-omlijsting {
-      width: min(76vw, 480px);
+      width: min(78vw, 490px);
       aspect-ratio: 1 / 1;
       border-radius: 50%;
-      background: radial-gradient(circle at center, #1b1b21 0%, #111115 72%, #0c0c0f 100%);
-      border: 2px solid rgba(250, 204, 21, 0.35);
+      background: radial-gradient(circle at center, #1d1d24 0%, #111115 72%, #0c0c0f 100%);
+      border: 2px solid rgba(250, 204, 21, 0.3);
       box-shadow:
         0 0 40px rgba(0, 0, 0, 0.65),
         inset 0 0 36px rgba(0, 0, 0, 0.8);
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -98,6 +97,48 @@
       width: 100%;
       height: 100%;
       overflow: visible;
+    }
+
+    /* DIGITALE COUNTDOWNKLOK IN HET MIDDEN VAN DE KLOK */
+    .klok-centrum-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 0 68px;
+    }
+
+    .countdown-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--w11-muted);
+      margin-bottom: 4px;
+    }
+
+    .countdown-tijd {
+      font-size: clamp(1.55rem, 3.6vw, 2.55rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .countdown-tijd.actief {
+      color: var(--w11-green);
+      text-shadow: 0 0 18px rgba(34, 197, 94, 0.35);
+    }
+
+    .countdown-venster {
+      margin-top: 5px;
+      font-size: 0.82rem;
+      color: var(--w11-led-yellow);
+      font-weight: 600;
     }
 
     .klok-onder-actie {
@@ -133,13 +174,13 @@
     }
 
     .sessie-klok-status {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 600;
       color: var(--w11-led-yellow);
     }
 
     .sessie-klok-sub {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--w11-muted);
     }
 
@@ -200,7 +241,6 @@
     .tk-titel { font-size: 1.02rem; font-weight: 600; }
     .tk-sub { font-size: 0.8rem; color: var(--w11-muted); }
 
-    /* WERKBLAD */
     #werkbladScherm {
       display: none;
       max-width: 1280px;
@@ -299,9 +339,8 @@
 </head>
 <body>
 
-  <!-- GROOT KLOKSCHERM MET KLOK IN HET MIDDEN -->
   <div id="klokScherm">
-    <!-- LINKERZIJDE: STATUS & DROOGGEWICHT -->
+    <!-- LINKERZIJDE -->
     <div class="zij-links">
       <div class="status-banner">
         <div class="status-label">Sessie / Planning</div>
@@ -316,32 +355,38 @@
       </div>
     </div>
 
-    <!-- MIDDEN: GROTE GELE LED-KLOK + START-KNOP ONDER DE KLOK -->
+    <!-- MIDDEN: KLOK MET SESSIE-LED'S & DIGITALE COUNTDOWN IN HET MIDDEN -->
     <div class="klok-midden">
       <div class="klok-omlijsting">
-        <svg class="klok-svg" viewBox="0 0 440 440" aria-label="Analoge klok met gele en groene LED's rondom">
+        <svg class="klok-svg" viewBox="0 0 440 440" aria-label="Analoge LED-klok voor sessietijd">
           <g id="ledRingGroep"></g>
           <g id="wijzerplaatGroep"></g>
 
-          <!-- Uurwijzer: alleen zichtbaar wanneer een sessie gestart is -->
-          <line id="uurWijzer" x1="220" y1="220" x2="220" y2="114"
-            stroke="#ffffff" stroke-width="9" stroke-linecap="round"
+          <!-- Uurwijzer: zichtbaar zodra de sessie loopt, verspringt elke minuut tot stoptijd -->
+          <line id="uurWijzer" x1="220" y1="220" x2="220" y2="112"
+            stroke="#ffffff" stroke-width="8" stroke-linecap="round"
             style="display:none; filter: drop-shadow(0 0 6px rgba(255,255,255,0.5));" />
 
-          <circle id="uurDop" cx="220" cy="220" r="10"
+          <circle id="uurDop" cx="220" cy="220" r="9"
             fill="#22c55e" stroke="#141418" stroke-width="2.5"
             style="display:none;" />
         </svg>
+
+        <div class="klok-centrum-overlay">
+          <div class="countdown-label" id="countdownLabel">Countdown tot stop</div>
+          <div class="countdown-tijd" id="countdownTijd">--:--:--</div>
+          <div class="countdown-venster" id="countdownVenster">Geen tijdvak actief</div>
+        </div>
       </div>
 
       <div class="klok-onder-actie">
         <button class="btn-start-groot" id="klokStartKnop" onclick="toggleSessieKlok()">Start</button>
-        <div class="sessie-klok-status" id="sessieKlokStatus">Alle 60 gele LED's actief</div>
-        <div class="sessie-klok-sub" id="sessieKlokSub">Geen wijzer actief · Bij start verspringt de uurwijzer elke minuut met een groen LED-spoor</div>
+        <div class="sessie-klok-status" id="sessieKlokStatus">Wacht op actieve sessie</div>
+        <div class="sessie-klok-sub" id="sessieKlokSub">Alleen LED's binnen het sessietijdvak zijn geel en kleuren groen bij verloop</div>
       </div>
     </div>
 
-    <!-- RECHTERZIJDE: NAVIGATIETEGELS -->
+    <!-- RECHTERZIJDE -->
     <div class="zij-rechts">
       <div class="tegel-knoppen">
         <button class="w11-tegel-knop" onclick="openWerkblad('planning')">
@@ -368,10 +413,9 @@
   <div id="werkbladScherm">
     <div class="werkblad-kop">
       <h1 class="werkblad-titel" id="werkbladTitel">Planning</h1>
-      <button class="actie-btn btn-klok" onclick="sluitWerkblad()">&larr; Terug naar grote klok</button>
+      <button class="actie-btn btn-klok" onclick="sluitWerkblad()">&larr; Terug naar klok</button>
     </div>
 
-    <!-- PLANNING -->
     <section class="sectie" id="sectie-planning">
       <div class="w11-kaart">
         <div class="rij-3">
@@ -401,7 +445,6 @@
       </div>
     </section>
 
-    <!-- SESSIE -->
     <section class="sectie" id="sectie-sessie">
       <div class="w11-kaart">
         <div class="rij-3">
@@ -429,7 +472,6 @@
       </div>
     </section>
 
-    <!-- OVERZICHT -->
     <section class="sectie" id="sectie-overzicht">
       <div class="w11-kaart" style="overflow-x:auto;">
         <table>
@@ -450,7 +492,6 @@
       </div>
     </section>
 
-    <!-- INSTELLINGEN -->
     <section class="sectie" id="sectie-instellingen">
       <div class="w11-kaart" style="max-width:540px;">
         <label for="instDroog">Droog gewicht (kg) — standaard 118</label>
@@ -473,7 +514,7 @@
     const wijzerGroep = document.getElementById("wijzerplaatGroep");
     const leds = [];
 
-    // Bouw 60 LED's rondom: standaard allemaal geel aan
+    // Bouw 60 LED's rondom
     for (let i = 0; i < 60; i++) {
       const hoekRad = ((i * 6) - 90) * (Math.PI / 180);
       const isUur = i % 5 === 0;
@@ -496,42 +537,47 @@
       leds.push({ el: led, isUur });
     }
 
-    function zetAlleLedsGeel() {
-      leds.forEach(({ el, isUur }) => {
-        el.setAttribute("stroke", isUur ? "#fde047" : "#facc15");
-        el.style.filter = isUur
-          ? "drop-shadow(0 0 8px rgba(250, 204, 21, 0.85))"
-          : "drop-shadow(0 0 5px rgba(250, 204, 21, 0.65))";
-      });
-    }
-
-    function maakLedGroen(index) {
-      const i = ((index % 60) + 60) % 60;
-      const item = leds[i];
-      if (!item) return;
-      item.el.setAttribute("stroke", "#22c55e");
-      item.el.style.filter = item.isUur
-        ? "drop-shadow(0 0 9px rgba(34, 197, 94, 0.9))"
-        : "drop-shadow(0 0 6px rgba(34, 197, 94, 0.72))";
-    }
-
-    zetAlleLedsGeel();
-
+    // Subtiele uurstreepjes binnen de LED-ring
     for (let h = 0; h < 12; h++) {
       const rad = ((h * 30) - 90) * (Math.PI / 180);
-      const x1 = cx + 154 * Math.cos(rad);
-      const y1 = cy + 154 * Math.sin(rad);
-      const x2 = cx + 168 * Math.cos(rad);
-      const y2 = cy + 168 * Math.sin(rad);
+      const x1 = cx + 152 * Math.cos(rad);
+      const y1 = cy + 152 * Math.sin(rad);
+      const x2 = cx + 165 * Math.cos(rad);
+      const y2 = cy + 165 * Math.sin(rad);
       const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
       tick.setAttribute("x1", x1.toFixed(2));
       tick.setAttribute("y1", y1.toFixed(2));
       tick.setAttribute("x2", x2.toFixed(2));
       tick.setAttribute("y2", y2.toFixed(2));
-      tick.setAttribute("stroke", "rgba(255,255,255,0.28)");
-      tick.setAttribute("stroke-width", h % 3 === 0 ? "3.5" : "2");
+      tick.setAttribute("stroke", "rgba(255,255,255,0.22)");
+      tick.setAttribute("stroke-width", h % 3 === 0 ? "3" : "1.8");
       tick.setAttribute("stroke-linecap", "round");
       wijzerGroep.appendChild(tick);
+    }
+
+    function zetLedKleur(index, stand) {
+      const i = ((index % 60) + 60) % 60;
+      const item = leds[i];
+      if (!item) return;
+
+      if (stand === "groen") {
+        item.el.setAttribute("stroke", "#22c55e");
+        item.el.style.filter = item.isUur
+          ? "drop-shadow(0 0 9px rgba(34, 197, 94, 0.9))"
+          : "drop-shadow(0 0 6px rgba(34, 197, 94, 0.72))";
+      } else if (stand === "geel") {
+        item.el.setAttribute("stroke", item.isUur ? "#fde047" : "#facc15");
+        item.el.style.filter = item.isUur
+          ? "drop-shadow(0 0 8px rgba(250, 204, 21, 0.85))"
+          : "drop-shadow(0 0 5px rgba(250, 204, 21, 0.65))";
+      } else {
+        item.el.setAttribute("stroke", "rgba(255, 255, 255, 0.09)");
+        item.el.style.filter = "none";
+      }
+    }
+
+    function zetAlleLedsUit() {
+      for (let i = 0; i < 60; i++) zetLedKleur(i, "uit");
     }
 
     let actieveSessieItem = null;
@@ -550,22 +596,37 @@
       wijzer.setAttribute("y2", (cy + lengte * Math.sin(rad)).toFixed(2));
     }
 
-    function updateSessieUurwijzer() {
+    function formatCountdown(ms) {
+      const totaalSec = Math.max(0, Math.floor(ms / 1000));
+      const u = Math.floor(totaalSec / 3600);
+      const m = Math.floor((totaalSec % 3600) / 60);
+      const s = totaalSec % 60;
+      return `${String(u).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateSessieKlokEnLeds() {
       const wijzer = document.getElementById("uurWijzer");
       const dop = document.getElementById("uurDop");
+      const cdEl = document.getElementById("countdownTijd");
+      const cdLabelEl = document.getElementById("countdownLabel");
+      const cdVensterEl = document.getElementById("countdownVenster");
       const statusEl = document.getElementById("sessieKlokStatus");
       const subEl = document.getElementById("sessieKlokSub");
       const knopEl = document.getElementById("klokStartKnop");
 
-      zetAlleLedsGeel();
+      zetAlleLedsUit();
 
       if (!actieveSessieItem || !actieveSessieItem.startDatumTijd) {
         wijzer.style.display = "none";
         dop.style.display = "none";
         knopEl.textContent = "Start";
         knopEl.classList.remove("actief-stop");
-        statusEl.textContent = "Alle 60 gele LED's actief";
-        subEl.textContent = "Geen wijzer actief · Druk op Start om de sessie te starten";
+        cdEl.textContent = "--:--:--";
+        cdEl.classList.remove("actief");
+        cdLabelEl.textContent = "Countdown tot stop";
+        cdVensterEl.textContent = "Geen tijdvak actief";
+        statusEl.textContent = "Geen actieve sessie";
+        subEl.textContent = "Druk op Start om een sessie te starten";
         return;
       }
 
@@ -574,50 +635,62 @@
         ? new Date(actieveSessieItem.stopDatumTijd).getTime()
         : startMs + 4 * 3600000;
       const nuMs = Date.now();
+      const totaleDuurMs = Math.max(60000, stopMs - startMs);
 
-      if (Number.isNaN(startMs) || nuMs < startMs) {
-        wijzer.style.display = "none";
-        dop.style.display = "none";
-        knopEl.textContent = "Start";
-        knopEl.classList.remove("actief-stop");
-        statusEl.textContent = "Alle 60 gele LED's actief";
-        subEl.textContent = `Start gepland op ${actieveSessieItem.startDatumTijd.replace("T", " ")}`;
-        return;
-      }
+      const startTijdStr = new Date(startMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+      const stopTijdStr = new Date(stopMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+      cdVensterEl.textContent = `Tijdvak ${startTijdStr} – ${stopTijdStr}`;
 
-      // Sessie is gestart: uurwijzer verspringt elke minuut tot stoptijd en laat groene LED's achter
-      const effectieveMs = Math.min(nuMs, stopMs);
-      const verstrekenMinuten = Math.max(0, Math.floor((effectieveMs - startMs) / 60000));
-      const huidigePositieDatum = new Date(startMs + verstrekenMinuten * 60000);
+      // Bepaal welke van de 60 LED's bij dit sessietijdvak horen
+      const totaalMinuten = Math.max(1, Math.round(totaleDuurMs / 60000));
+      const aantalSessiesLeds = Math.min(60, Math.max(1, totaalMinuten));
+      const startLedIndex = new Date(startMs).getMinutes();
 
-      zetUurWijzerOpTijdstip(huidigePositieDatum);
-      wijzer.style.display = "block";
-      dop.style.display = "block";
+      // Bereken hoeveel LED's al naar groen zijn versprongen op basis van verstreken tijd
+      const verstrekenMs = Math.max(0, Math.min(totaleDuurMs, nuMs - startMs));
+      const fractieVerstreken = nuMs < startMs ? 0 : verstrekenMs / totaleDuurMs;
+      const aantalGroen = nuMs >= stopMs
+        ? aantalSessiesLeds
+        : Math.min(aantalSessiesLeds, Math.floor(fractieVerstreken * aantalSessiesLeds));
 
-      // Groene LED's achterlaten op elke verstreken minuutpositie vanaf starttijd
-      const startDate = new Date(startMs);
-      const startMinuutIndex = startDate.getMinutes();
-      for (let m = 0; m <= verstrekenMinuten; m++) {
-        maakLedGroen(startMinuutIndex + m);
+      for (let k = 0; k < aantalSessiesLeds; k++) {
+        const ledIdx = startLedIndex + k;
+        zetLedKleur(ledIdx, k < aantalGroen ? "groen" : "geel");
       }
 
       knopEl.textContent = "Stop sessie";
       knopEl.classList.add("actief-stop");
 
-      const stopTekst = actieveSessieItem.stopDatumTijd
-        ? actieveSessieItem.stopDatumTijd.replace("T", " ")
-        : new Date(stopMs).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-
-      if (nuMs >= stopMs) {
-        statusEl.textContent = `Stoptijd bereikt (${stopTekst})`;
-        subEl.textContent = "Groene LED-spoor tot stoptijd weergegeven";
-      } else {
-        statusEl.textContent = `Sessie actief · ${verstrekenMinuten} min (${verstrekenMinuten + 1} groene LED's)`;
-        subEl.textContent = `Start: ${actieveSessieItem.startDatumTijd.replace("T", " ")} · Stop: ${stopTekst}`;
+      if (nuMs < startMs) {
+        wijzer.style.display = "none";
+        dop.style.display = "none";
+        cdEl.textContent = formatCountdown(startMs - nuMs);
+        cdEl.classList.remove("actief");
+        cdLabelEl.textContent = "Start over";
+        statusEl.textContent = `Sessie gepland (${startTijdStr} – ${stopTijdStr})`;
+        subEl.textContent = "Sessie-LED's staan klaar in het geel";
+        return;
       }
+
+      // Sessie is gestart: uurwijzer verspringt elke minuut tot stoptijd
+      const effectieveMs = Math.min(nuMs, stopMs);
+      const verstrekenMinuten = Math.max(0, Math.floor((effectieveMs - startMs) / 60000));
+      const huidigeWijzerTijd = new Date(startMs + verstrekenMinuten * 60000);
+
+      zetUurWijzerOpTijdstip(huidigeWijzerTijd);
+      wijzer.style.display = "block";
+      dop.style.display = "block";
+
+      const resterendMs = Math.max(0, stopMs - nuMs);
+      cdEl.textContent = formatCountdown(resterendMs);
+      cdEl.classList.add("actief");
+      cdLabelEl.textContent = resterendMs > 0 ? "Resterende tijd tot stop" : "Sessie voltooid";
+
+      statusEl.textContent = `${aantalGroen} van ${aantalSessiesLeds} sessie-LED's groen`;
+      subEl.textContent = `Uurwijzer op stap ${verstrekenMinuten} min · Stop om ${stopTijdStr}`;
     }
 
-    setInterval(updateSessieUurwijzer, 2000);
+    setInterval(updateSessieKlokEnLeds, 1000);
 
     function pad2(n) { return String(n).padStart(2, "0"); }
     function formatLocal(d) {
@@ -662,7 +735,6 @@
       }
     };
 
-    // Drooggewicht standaard op 118 kg
     const DROOG_KEY = "dialyse_drooggewicht_kg";
     function leesDroog() {
       const n = Number(String(localStorage.getItem(DROOG_KEY) ?? 118).replace(",", "."));
@@ -793,7 +865,7 @@
 
       const gevondenActief = lijst.find(p => p.status === "Gestart" || p.status === "Bezig");
       actieveSessieItem = gevondenActief ? { id: gevondenActief.id, ...gevondenActief } : null;
-      updateSessieUurwijzer();
+      updateSessieKlokEnLeds();
 
       const toonItem = actieveSessieItem || lijst[0] || null;
       document.getElementById("klokVolgendeSessie").textContent = toonItem
@@ -842,7 +914,7 @@
     });
 
     zetDroog(leesDroog());
-    updateSessieUurwijzer();
+    updateSessieKlokEnLeds();
   </script>
 </body>
 </html>
