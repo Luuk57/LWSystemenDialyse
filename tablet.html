@@ -1,28 +1,26 @@
-
-
-
 <!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dialyse Studio — Windows 11 Tablet</title>
+  <title>Dialyse Studio — Windows 11 Tablet Klok</title>
   <style>
     :root {
-      --w11-bg: #18181b;
-      --w11-layer: rgba(39, 39, 42, 0.88);
-      --w11-card: #242428;
-      --w11-card-alt: #1d1d20;
-      --w11-border: rgba(255, 255, 255, 0.09);
+      --w11-bg: #141418;
+      --w11-layer: rgba(34, 34, 40, 0.92);
+      --w11-card: #222227;
+      --w11-card-alt: #1a1a1f;
+      --w11-border: rgba(255, 255, 255, 0.1);
       --w11-border-strong: rgba(255, 255, 255, 0.18);
       --w11-text: #f4f4f5;
       --w11-muted: #a1a1aa;
       --w11-accent: #60cdff;
       --w11-accent-deep: #0067c0;
       --w11-green: #16a34a;
-      --w11-orange: #ea580c;
-      --w11-red: #dc2626;
-      --w11-radius: 10px;
+      --w11-led-yellow: #facc15;
+      --w11-led-glow: rgba(250, 204, 21, 0.72);
+      --w11-led-off: rgba(250, 204, 21, 0.14);
+      --w11-radius: 12px;
     }
 
     * {
@@ -34,109 +32,192 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 12% 10%, rgba(0, 103, 192, 0.22), transparent 42%),
-        radial-gradient(circle at 88% 15%, rgba(124, 58, 237, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 28%, rgba(250, 204, 21, 0.08), transparent 46%),
+        radial-gradient(circle at 12% 10%, rgba(0, 103, 192, 0.2), transparent 42%),
         var(--w11-bg);
       color: var(--w11-text);
-      padding: 20px;
+      padding: 18px;
     }
 
-    /* 1. START: ALLEEN LIVE TEGELS */
-    #tegelStart {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
-
-    .w11-tegel-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    @media (max-width: 980px) {
-      .w11-tegel-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 660px) {
-      .w11-tegel-grid { grid-template-columns: 1fr; }
-    }
-
-    .w11-live-tegel {
-      min-height: 192px;
-      padding: 20px;
-      border-radius: var(--w11-radius);
-      border: 1px solid var(--w11-border-strong);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-    }
-
-    .w11-live-tegel:hover {
-      border-color: var(--w11-accent);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
-    }
-
-    .w11-live-tegel:active { transform: scale(0.99); }
-
-    .tegel-plan { background: linear-gradient(145deg, rgba(0, 103, 192, 0.42), rgba(32, 32, 36, 0.95)); }
-    .tegel-sessie { background: linear-gradient(145deg, rgba(22, 163, 74, 0.34), rgba(32, 32, 36, 0.95)); }
-    .tegel-overzicht { background: linear-gradient(145deg, rgba(124, 58, 237, 0.34), rgba(32, 32, 36, 0.95)); }
-    .tegel-instellingen { background: linear-gradient(145deg, rgba(14, 116, 144, 0.38), rgba(32, 32, 36, 0.95)); }
-    .tegel-mobiel { background: linear-gradient(145deg, rgba(234, 88, 12, 0.34), rgba(32, 32, 36, 0.95)); }
-
-    .lt-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--w11-accent);
-    }
-
-    .lt-puls {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--w11-accent);
-    }
-
-    .lt-groot { font-size: 1.75rem; font-weight: 600; line-height: 1.18; margin-top: 10px; }
-    .lt-titel { font-size: 1.1rem; font-weight: 600; margin-top: 6px; color: #ffffff; }
-    .lt-sub   { font-size: 0.88rem; color: #d4d4d8; margin-top: 4px; }
-
-    .lt-voet {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: var(--w11-muted);
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px solid var(--w11-border);
-    }
-
-    .verborgen { display: none; }
-
-    /* 2. BEELDVULLEND WERKBLAD */
-    #beeldvullendWerkblad {
-      display: none;
-      max-width: 1320px;
+    /* GROOT KLOKSCHERM */
+    #klokScherm {
+      max-width: 1280px;
+      min-height: calc(100vh - 36px);
       margin: 0 auto;
       background: var(--w11-layer);
-      backdrop-filter: blur(18px);
       border: 1px solid var(--w11-border-strong);
-      border-radius: 12px;
-      padding: 22px;
-      min-height: calc(100vh - 40px);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    #beeldvullendWerkblad.actief { display: block; }
+    @media (max-width: 960px) {
+      #klokScherm {
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+    }
+
+    .klok-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .klok-omlijsting {
+      width: min(74vw, 520px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #1b1b21 0%, #111115 72%, #0c0c0f 100%);
+      border: 2px solid rgba(250, 204, 21, 0.25);
+      box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.65),
+        inset 0 0 36px rgba(0, 0, 0, 0.8);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .klok-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .led-element {
+      transition: fill 0.08s linear, filter 0.08s linear, opacity 0.08s linear;
+    }
+
+    .led-aan {
+      fill: var(--w11-led-yellow);
+      filter: drop-shadow(0 0 5px var(--w11-led-glow));
+    }
+
+    .led-uur-aan {
+      fill: #fde047;
+      filter: drop-shadow(0 0 8px var(--w11-led-glow));
+    }
+
+    .led-uit {
+      fill: var(--w11-led-off);
+    }
+
+    .digitaal-tijd {
+      margin-top: 16px;
+      font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--w11-led-yellow);
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+    }
+
+    .digitaal-datum {
+      margin-top: 4px;
+      font-size: 1rem;
+      color: var(--w11-muted);
+      text-transform: capitalize;
+    }
+
+    /* ZIJ-PANEL MET TEGELS VOOR SNELLE TOEGANG */
+    .zij-paneel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .status-banner {
+      background: var(--w11-card);
+      border: 1px solid var(--w11-border);
+      border-left: 4px solid var(--w11-led-yellow);
+      border-radius: var(--w11-radius);
+      padding: 14px 16px;
+    }
+
+    .status-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--w11-muted);
+    }
+
+    .status-waarde {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .status-sub {
+      font-size: 0.88rem;
+      color: #d4d4d8;
+      margin-top: 2px;
+    }
+
+    .tegel-knoppen {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .tegel-knoppen {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .w11-tegel-knop {
+      background: var(--w11-card);
+      border: 1px solid var(--w11-border-strong);
+      border-radius: var(--w11-radius);
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--w11-text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .w11-tegel-knop:hover {
+      border-color: var(--w11-led-yellow);
+    }
+
+    .w11-tegel-knop:active {
+      transform: scale(0.99);
+    }
+
+    .tk-titel {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .tk-sub {
+      font-size: 0.82rem;
+      color: var(--w11-muted);
+    }
+
+    /* WERKBLAD VOOR PLANNING / SESSIE / OVERZICHT / INSTELLINGEN */
+    #werkbladScherm {
+      display: none;
+      max-width: 1280px;
+      min-height: calc(100vh - 36px);
+      margin: 0 auto;
+      background: var(--w11-layer);
+      border: 1px solid var(--w11-border-strong);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    #werkbladScherm.actief {
+      display: block;
+    }
 
     .werkblad-kop {
       display: flex;
@@ -144,187 +225,77 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--w11-border);
     }
 
-    .werkblad-titel { margin: 0; font-size: 1.5rem; font-weight: 600; }
-    .werkblad-acties { display: flex; gap: 8px; flex-wrap: wrap; }
+    .werkblad-titel {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
 
     .sectie { display: none; }
     .sectie.zichtbaar { display: block; }
-
-    /* Gekoppelde blokken op het sessiewerkblad */
-    .blokken-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .blokken-grid { grid-template-columns: 1fr; }
-    }
-
-    .sessie-blok {
-      background: var(--w11-card);
-      border: 1px solid var(--w11-border);
-      border-radius: var(--w11-radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .blok-kop {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.98rem;
-      font-weight: 600;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--w11-border);
-    }
-
-    .blok-tag {
-      font-size: 0.73rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(96, 205, 255, 0.14);
-      color: var(--w11-accent);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 920px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
 
     .w11-kaart {
       background: var(--w11-card);
       border: 1px solid var(--w11-border);
       border-radius: var(--w11-radius);
       padding: 18px;
+      margin-bottom: 14px;
     }
 
     label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 500;
+      font-size: 0.82rem;
       color: #d4d4d8;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
-      font-size: 0.94rem;
+      padding: 10px 12px;
+      font-size: 0.96rem;
       color: var(--w11-text);
       background: var(--w11-card-alt);
       border: 1px solid var(--w11-border-strong);
       border-radius: 6px;
-      transition: border-color 0.15s ease;
+      margin-bottom: 12px;
     }
 
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--w11-accent);
+    .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) {
+      .rij-2, .rij-3 { grid-template-columns: 1fr; }
     }
 
-    input[readonly] {
-      color: #a1a1aa;
-      background: #17171a;
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-    }
-
-    .rij-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .rij-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .rij-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-
-    @media (max-width: 680px) {
-      .rij-2, .rij-3, .rij-4 { grid-template-columns: 1fr; }
-    }
-
-    .uf-balk {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: var(--w11-card-alt);
-      border: 1px solid var(--w11-border);
-      border-left: 5px solid var(--w11-green);
-      border-radius: 6px;
-    }
-
-    .uf-getal { font-size: 1.4rem; font-weight: 600; }
-
-    button {
+    button.actie-btn {
       border: none;
       border-radius: 6px;
+      padding: 11px 16px;
       font-size: 0.92rem;
       font-weight: 600;
-      cursor: pointer;
       color: #ffffff;
-      padding: 10px 16px;
-      transition: filter 0.14s ease, transform 0.1s ease;
+      cursor: pointer;
     }
 
-    button:hover { filter: brightness(1.08); }
-    button:active { transform: scale(0.99); }
+    .btn-klok { background: #323238; border: 1px solid var(--w11-border-strong); }
+    .btn-blauw { background: var(--w11-accent-deep); }
+    .btn-groen { background: var(--w11-green); }
+    .btn-rood { background: #b91c1c; padding: 6px 10px; font-size: 0.82rem; }
 
-    .btn-terug { background: #323238; border: 1px solid var(--w11-border-strong); }
-    .btn-accent { background: var(--w11-accent-deep); width: 100%; padding: 12px 16px; }
-    .btn-opslaan { background: var(--w11-green); width: 100%; padding: 14px 18px; font-size: 1rem; }
-    .btn-klein { padding: 6px 10px; font-size: 0.82rem; border-radius: 5px; }
-    .btn-bewerk { background: #0067c0; }
-    .btn-pdf { background: #6d28d9; }
-    .btn-wis { background: #b91c1c; }
-
-    .plan-kaart {
+    .plan-rij {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       background: var(--w11-card-alt);
-      border: 1px solid var(--w11-border);
-      border-left: 4px solid var(--w11-accent);
-      border-radius: 8px;
+      border-left: 4px solid var(--w11-led-yellow);
+      border-radius: 6px;
       margin-bottom: 8px;
-    }
-
-    .plan-kaart.afgerond { border-left-color: var(--w11-green); opacity: 0.78; }
-
-    .status-chip {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      background: rgba(96, 205, 255, 0.16);
-      color: var(--w11-accent);
-      margin-left: 6px;
-    }
-
-    .status-chip.klaar {
-      background: rgba(22, 163, 74, 0.22);
-      color: #4ade80;
-    }
-
-    .tabel-kader {
-      overflow-x: auto;
-      border: 1px solid var(--w11-border);
-      border-radius: var(--w11-radius);
-      background: var(--w11-card);
     }
 
     table { width: 100%; border-collapse: collapse; }
@@ -332,468 +303,169 @@
       padding: 10px 12px;
       text-align: left;
       border-bottom: 1px solid var(--w11-border);
-      font-size: 0.88rem;
-      vertical-align: middle;
+      font-size: 0.9rem;
     }
-    th {
-      background: #1a1a1e;
-      color: var(--w11-muted);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .uf-pil {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .actie-rij { display: flex; gap: 5px; flex-wrap: wrap; }
-    .melding { margin-top: 8px; font-size: 0.9rem; color: #4ade80; min-height: 20px; }
-
-    @media print {
-      body { background: #ffffff; color: #000000; padding: 12px; }
-      #tegelStart, .werkblad-acties, .actie-rij, th:last-child, td:last-child { display: none !important; }
-      #beeldvullendWerkblad { display: block !important; background: #ffffff; border: none; box-shadow: none; padding: 0; }
-      .tabel-kader, table { background: #ffffff; color: #000000; border: 1px solid #888888; }
-      th { background: #f3f4f6; color: #111111; }
-      td { border-bottom: 1px solid #d1d5db; }
-    }
+    th { background: #18181c; color: var(--w11-muted); font-size: 0.78rem; }
+    .melding { margin-top: 8px; color: #4ade80; font-size: 0.9rem; min-height: 20px; }
   </style>
 </head>
 <body>
 
-  <!-- 1. START: ALLEEN LIVE TEGELS -->
-  <div id="tegelStart">
-    <div class="w11-tegel-grid">
-      <!-- Tegel 1: Eerstvolgende / actieve sessie -> opent ALLEEN de planning -->
-      <div class="w11-live-tegel tegel-plan" onclick="openWerkblad('planning')">
-        <div id="t1A">
-          <div class="lt-badge"><span class="lt-puls"></span>Planning · Eerstvolgende / Actief</div>
-          <div class="lt-groot" id="t1VolgendeStart">Geen sessie</div>
-          <div class="lt-titel" id="t1VolgendeType">Planning</div>
-          <div class="lt-sub" id="t1VolgendeStop">Klik opent alleen de planning</div>
-        </div>
-        <div id="t1B" class="verborgen">
-          <div class="lt-badge"><span class="lt-puls"></span>Live wachtrij</div>
-          <div class="lt-groot" id="t1OpenAantal">0 open</div>
-          <div class="lt-titel">Geplande sessies</div>
-          <div class="lt-sub">Opent uitsluitend de planning</div>
-        </div>
-        <div class="lt-voet">
-          <span>Windows 11 · Planning</span>
-          <span>Open planning &rarr;</span>
-        </div>
+  <!-- GROOT KLOKSCHERM MET 60 GELE LED'S RONDOM -->
+  <div id="klokScherm">
+    <div class="klok-arena">
+      <div class="klok-omlijsting">
+        <svg class="klok-svg" viewBox="0 0 440 440" aria-label="Analoge klok met gele LED's rondom">
+          <g id="ledRingGroep"></g>
+          <g id="wijzerplaatGroep"></g>
+
+          <!-- Uurwijzer -->
+          <line id="uurWijzer" x1="220" y1="220" x2="220" y2="122"
+            stroke="#f4f4f5" stroke-width="8" stroke-linecap="round" />
+
+          <!-- Minuutwijzer -->
+          <line id="minuutWijzer" x1="220" y1="220" x2="220" y2="82"
+            stroke="#e4e4e7" stroke-width="5.5" stroke-linecap="round" />
+
+          <!-- Secondewijzer -->
+          <line id="secondeWijzer" x1="220" y1="234" x2="220" y2="66"
+            stroke="#facc15" stroke-width="2.6" stroke-linecap="round" />
+
+          <!-- Middendop -->
+          <circle cx="220" cy="220" r="10" fill="#facc15" stroke="#141418" stroke-width="2.5" />
+        </svg>
       </div>
 
-      <!-- Tegel 2: Sessie invullen -->
-      <div class="w11-live-tegel tegel-sessie" onclick="openWerkblad('sessie')">
-        <div id="t2A">
-          <div class="lt-badge"><span class="lt-puls"></span>Sessie · 6 gekoppelde blokken</div>
-          <div class="lt-groot">Dialysesessie</div>
-          <div class="lt-titel">Tijd · Zorg &amp; Bed · Gewicht/UF · Medicatie · Shunt · Verslag</div>
-          <div class="lt-sub">Klik voor het sessiewerkblad</div>
-        </div>
-        <div id="t2B" class="verborgen">
-          <div class="lt-badge"><span class="lt-puls"></span>Laatste UF advies</div>
-          <div class="lt-groot" id="t2LaatsteUf">- L</div>
-          <div class="lt-titel" id="t2DroogLabel">Droog gewicht 118 kg + 0,3</div>
-          <div class="lt-sub">&lt; 4,0 groen · &ge; 4,0 oranje · &ge; 4,5 rood</div>
-        </div>
-        <div class="lt-voet">
-          <span>Windows 11 · Sessie</span>
-          <span>Open werkblad &rarr;</span>
-        </div>
+      <div class="digitaal-tijd" id="digitaalTijd">00:00:00</div>
+      <div class="digitaal-datum" id="digitaalDatum">woensdag 16 december 2026</div>
+    </div>
+
+    <div class="zij-paneel">
+      <div class="status-banner">
+        <div class="status-label">Eerstvolgende / Actieve sessie</div>
+        <div class="status-waarde" id="klokVolgendeSessie">Geen geplande sessie</div>
+        <div class="status-sub" id="klokVolgendeDetail">Klik op Planning om sessies in te plannen</div>
       </div>
 
-      <!-- Tegel 3: Overzicht -->
-      <div class="w11-live-tegel tegel-overzicht" onclick="openWerkblad('overzicht')">
-        <div id="t3A">
-          <div class="lt-badge"><span class="lt-puls"></span>Overzicht &amp; rapportage</div>
-          <div class="lt-groot" id="t3Aantal">0 sessies</div>
-          <div class="lt-titel">Overzicht sessies</div>
-          <div class="lt-sub">Wis · Bewerk · PDF</div>
-        </div>
-        <div id="t3B" class="verborgen">
-          <div class="lt-badge"><span class="lt-puls"></span>Laatste sessie</div>
-          <div class="lt-groot" id="t3Laatste">-</div>
-          <div class="lt-titel">Meest recente registratie</div>
-          <div class="lt-sub">Klik voor tabel en PDF-export</div>
-        </div>
-        <div class="lt-voet">
-          <span>Windows 11 · Overzicht</span>
-          <span>Open overzicht &rarr;</span>
-        </div>
+      <div class="status-banner">
+        <div class="status-label">Drooggewicht &amp; UF-advies</div>
+        <div class="status-waarde" id="klokDroogGewicht">118 kg</div>
+        <div class="status-sub" id="klokLaatsteUf">Laatste UF-advies: - L</div>
       </div>
 
-      <!-- Tegel 4: Instellingen (droog gewicht = 118 als eerste) -->
-      <div class="w11-live-tegel tegel-instellingen" onclick="openWerkblad('instellingen')">
-        <div id="t4A">
-          <div class="lt-badge"><span class="lt-puls"></span>Instellingen · Droog gewicht</div>
-          <div class="lt-groot" id="t4DroogGroot">118 kg</div>
-          <div class="lt-titel">Droog gewicht &amp; systeem</div>
-          <div class="lt-sub">Standaard ingesteld op 118 kg</div>
-        </div>
-        <div id="t4B" class="verborgen">
-          <div class="lt-badge"><span class="lt-puls"></span>UF advies formule</div>
-          <div class="lt-groot">Pre - 118 + 0,3</div>
-          <div class="lt-titel">Droog gewicht aanpassen</div>
-          <div class="lt-sub">Klik om instellingen te openen</div>
-        </div>
-        <div class="lt-voet">
-          <span>Windows 11 · Instellingen</span>
-          <span>Open instellingen &rarr;</span>
-        </div>
-      </div>
-
-      <!-- Tegel 5: Telefoon -->
-      <div class="w11-live-tegel tegel-mobiel" onclick="location.href='./telefoon.html'">
-        <div id="t5A">
-          <div class="lt-badge"><span class="lt-puls"></span>Mobiel apparaat</div>
-          <div class="lt-groot">Telefoon</div>
-          <div class="lt-titel">Mobiele live tegels</div>
-          <div class="lt-sub">Gedeelde database: lwsystemen</div>
-        </div>
-        <div id="t5B" class="verborgen">
-          <div class="lt-badge"><span class="lt-puls"></span>Systeemstart</div>
-          <div class="lt-groot">Startmenu</div>
-          <div class="lt-titel">Terug naar index.html</div>
-          <div class="lt-sub" onclick="event.stopPropagation(); location.href='./index.html'">Open startpagina</div>
-        </div>
-        <div class="lt-voet">
-          <span>Apparaat &amp; Start</span>
-          <span>Open &rarr;</span>
-        </div>
+      <div class="tegel-knoppen">
+        <button class="w11-tegel-knop" onclick="openWerkblad('planning')">
+          <span class="tk-titel">Planning</span>
+          <span class="tk-sub">Type, tijden &amp; herhaling</span>
+        </button>
+        <button class="w11-tegel-knop" onclick="openWerkblad('sessie')">
+          <span class="tk-titel">Sessie invullen</span>
+          <span class="tk-sub">Gewicht, UF, medicatie &amp; verslag</span>
+        </button>
+        <button class="w11-tegel-knop" onclick="openWerkblad('overzicht')">
+          <span class="tk-titel">Overzicht</span>
+          <span class="tk-sub">Sessies, bewerk &amp; PDF</span>
+        </button>
+        <button class="w11-tegel-knop" onclick="openWerkblad('instellingen')">
+          <span class="tk-titel">Instellingen</span>
+          <span class="tk-sub">Drooggewicht = 118 kg</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- 2. BEELDVULLEND WERKBLAD -->
-  <div id="beeldvullendWerkblad">
+  <!-- WERKBLAD -->
+  <div id="werkbladScherm">
     <div class="werkblad-kop">
       <h1 class="werkblad-titel" id="werkbladTitel">Planning</h1>
-      <div class="werkblad-acties">
-        <button class="btn-klein btn-pdf" id="pdfOverzichtKnop" style="display:none;" onclick="exportOverzichtPdf()">PDF Overzicht</button>
-        <button class="btn-terug" onclick="sluitWerkblad()">&larr; Terug naar live tegels</button>
-      </div>
+      <button class="actie-btn btn-klok" onclick="sluitWerkblad()">&larr; Terug naar grote klok</button>
     </div>
 
-    <!-- SECTIE A: ALLEEN PLANNING -->
+    <!-- PLANNING -->
     <section class="sectie" id="sectie-planning">
-      <div class="grid-2">
-        <div class="w11-kaart">
-          <div class="rij-2">
-            <div>
-              <label for="planType">Type dialyse</label>
-              <select id="planType" onchange="bijPlanWijziging()">
-                <option value="Overdag">Overdag</option>
-                <option value="Nachtdialyse">Nachtdialyse</option>
-              </select>
-            </div>
-            <div>
-              <label for="planStartDatum">Start datum</label>
-              <input type="date" id="planStartDatum" onchange="bijPlanStartDatumWijziging()">
-            </div>
+      <div class="w11-kaart">
+        <div class="rij-3">
+          <div>
+            <label for="planType">Type dialyse</label>
+            <select id="planType" onchange="herberekenPlanStop()">
+              <option value="Overdag">Overdag (+4u)</option>
+              <option value="Nachtdialyse">Nachtdialyse (+7,5u)</option>
+            </select>
           </div>
-
-          <div class="rij-2">
-            <div>
-              <label for="herhalingKeuze">Herhaling</label>
-              <select id="herhalingKeuze" onchange="wisselHerhaling()">
-                <option value="Geen">Geen</option>
-                <option value="Elke dag">Elke dag</option>
-                <option value="Om de dag">Om de dag</option>
-                <option value="Ma-wo-vrij">Ma-wo-vrij</option>
-                <option value="Di-do-za">Di-do-za</option>
-                <option value="Wekelijks">Wekelijks</option>
-                <option value="Maandelijks">Maandelijks</option>
-                <option value="Jaarlijks">Jaarlijks</option>
-              </select>
-            </div>
-            <div id="herhalingEindVak" style="display:none;">
-              <label for="herhalingEindDatum">Eind datum herhaling</label>
-              <input type="date" id="herhalingEindDatum">
-            </div>
+          <div>
+            <label for="planStartDT">Start datum/tijd</label>
+            <input type="datetime-local" id="planStartDT" onchange="herberekenPlanStop()">
           </div>
-
-          <label for="planAfspraakDT">Afspraak datum/tijd</label>
-          <input type="datetime-local" id="planAfspraakDT" onchange="bijPlanAfspraakWijziging()">
-
-          <div class="rij-2">
-            <div>
-              <label for="planStartDT">Start datum/tijd</label>
-              <input type="datetime-local" id="planStartDT" onchange="bijPlanWijziging()">
-            </div>
-            <div>
-              <label for="planStopDT">Stop datum/tijd</label>
-              <input type="datetime-local" id="planStopDT">
-            </div>
+          <div>
+            <label for="planStopDT">Stop datum/tijd</label>
+            <input type="datetime-local" id="planStopDT">
           </div>
-
-          <label for="planNotitie">Notitie bij planning (optioneel)</label>
-          <input type="text" id="planNotitie" placeholder="Bijv. ziekenhuis, thuis, controle...">
-
-          <button class="btn-accent" onclick="voegPlanningToe()">In planning zetten</button>
-          <div class="melding" id="planMelding"></div>
         </div>
+        <button class="actie-btn btn-blauw" onclick="voegPlanningToe()">In planning zetten</button>
+        <div class="melding" id="planMelding"></div>
+      </div>
 
-        <div class="w11-kaart">
-          <div class="blok-kop">
-            <span>Geplande sessies</span>
-            <span class="blok-tag">Firebase</span>
-          </div>
-          <div id="planningLijst" style="margin-top:12px;">Laden...</div>
-        </div>
+      <div class="w11-kaart">
+        <strong>Geplande sessies</strong>
+        <div id="planningLijst" style="margin-top:10px;">Laden...</div>
       </div>
     </section>
 
-    <!-- SECTIE B: SESSIE IN LOGISCH GEKOPPELDE BLOKKEN -->
+    <!-- SESSIE -->
     <section class="sectie" id="sectie-sessie">
-      <div style="margin-bottom:14px;">
-        <label for="gekozenPlanSelect">Koppel geplande sessie (optioneel)</label>
-        <select id="gekozenPlanSelect" onchange="kiesPlanUitSelect()" style="margin-bottom:0;">
-          <option value="">-- Nieuwe / losse sessie --</option>
-        </select>
-      </div>
-
-      <div class="blokken-grid">
-        <!-- BLOK 1: STATUS & TIJDSCHEMA -->
-        <div class="sessie-blok">
-          <div class="blok-kop">
-            <span>1. Status &amp; Tijdschema</span>
-            <span class="blok-tag">Tijd &amp; Duur</span>
-          </div>
-
-          <div class="rij-2">
-            <div>
-              <label for="status">Status</label>
-              <select id="status" onchange="bijSessieTypeOfTijdWijziging()">
-                <option value="Gepland">Gepland</option>
-                <option value="Gestart">Gestart</option>
-                <option value="Bezig">Bezig</option>
-                <option value="Afgerond">Afgerond</option>
-              </select>
-            </div>
-            <div>
-              <label for="sessieType">Type dialyse</label>
-              <select id="sessieType" onchange="bijSessieTypeOfTijdWijziging()">
-                <option value="Overdag">Overdag (+4u)</option>
-                <option value="Nachtdialyse">Nachtdialyse (+7,5u)</option>
-              </select>
-            </div>
-          </div>
-
-          <label for="afspraakDatumTijd">Afspraak datum/tijd</label>
-          <input type="datetime-local" id="afspraakDatumTijd" onchange="bijSessieAfspraakWijziging()">
-
-          <div class="rij-2">
-            <div>
-              <label for="startDatumTijd">Start datum/tijd</label>
-              <input type="datetime-local" id="startDatumTijd" onchange="bijSessieTypeOfTijdWijziging()">
-            </div>
-            <div>
-              <label for="stopDatumTijd">Stop datum/tijd</label>
-              <input type="datetime-local" id="stopDatumTijd" onchange="berekenDuur()">
-            </div>
-          </div>
-
+      <div class="w11-kaart">
+        <div class="rij-3">
           <div>
-            <label for="duur">Duur</label>
-            <input type="text" id="duur" readonly placeholder="Automatisch berekend">
+            <label for="preGewicht">Pre gewicht (kg)</label>
+            <input type="number" step="0.1" id="preGewicht" placeholder="bijv. 121.5" oninput="updateUf()">
           </div>
-        </div>
-
-        <!-- BLOK 2: VERPLEGING, KANT, BED & MACHINE -->
-        <div class="sessie-blok">
-          <div class="blok-kop">
-            <span>2. Verpleging, Kant &amp; Apparatuur</span>
-            <span class="blok-tag">Uitvoering</span>
-          </div>
-
-          <div class="rij-2">
-            <div>
-              <label for="verpleging">Verpleging</label>
-              <input type="text" id="verpleging" placeholder="Naam verpleegkundige">
-            </div>
-            <div>
-              <label for="kant">Kant</label>
-              <select id="kant">
-                <option value="">-- Kies kant --</option>
-                <option value="Links">Links</option>
-                <option value="Rechts">Rechts</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="rij-2">
-            <div>
-              <label for="bed">Bed</label>
-              <input type="text" id="bed" placeholder="Bijv. Bed 4">
-            </div>
-            <div>
-              <label for="machine">Machine</label>
-              <input type="text" id="machine" placeholder="Bijv. Fresenius 02">
-            </div>
-          </div>
-        </div>
-
-        <!-- BLOK 3: GEWICHTEN & UF -->
-        <div class="sessie-blok">
-          <div class="blok-kop">
-            <span>3. Gewichten &amp; Ultrafiltratie (UF)</span>
-            <span class="blok-tag" id="blok3DroogTag">Droog 118 kg</span>
-          </div>
-
-          <div class="rij-3">
-            <div>
-              <label for="preGewicht">Pre gewicht (kg)</label>
-              <input type="number" step="0.1" id="preGewicht" placeholder="121.5" oninput="updateUfAdvies()">
-            </div>
-            <div>
-              <label for="postGewicht">Post gewicht (kg)</label>
-              <input type="number" step="0.1" id="postGewicht" placeholder="118.2">
-            </div>
-            <div>
-              <label for="droogGewicht">Droog gewicht (kg)</label>
-              <input type="number" step="0.1" id="droogGewicht" value="118" oninput="updateUfAdvies()">
-            </div>
-          </div>
-
-          <div class="rij-3">
-            <div>
-              <label for="geschatGewicht">Geschat gewicht (kg)</label>
-              <input type="number" step="0.1" id="geschatGewicht" placeholder="118.0">
-            </div>
-            <div>
-              <label for="ufIngesteld">UF ingesteld (L)</label>
-              <input type="text" id="ufIngesteld" placeholder="bijv. 3,5">
-            </div>
-            <div>
-              <label for="ufWerkelijk">UF werkelijk (L)</label>
-              <input type="text" id="ufWerkelijk" placeholder="bijv. 3,4">
-            </div>
-          </div>
-
-          <div class="uf-balk" id="ufBalk">
-            <div>
-              <div style="font-size:0.76rem;color:#a1a1aa;">UF advies (Pre - Droog + 0,3)</div>
-              <div id="ufAdviesStatus" style="font-size:0.9rem;font-weight:600;">Vul Pre gewicht in</div>
-            </div>
-            <div class="uf-getal" id="ufAdviesWaarde">- L</div>
-          </div>
-        </div>
-
-        <!-- BLOK 4: MEDIKATIE -->
-        <div class="sessie-blok">
-          <div class="blok-kop">
-            <span>4. Medicatie</span>
-            <span class="blok-tag">Toediening</span>
-          </div>
-
-          <div class="rij-2">
-            <div>
-              <label for="fragmin2500">Fragmin 2500</label>
-              <input type="text" id="fragmin2500" placeholder="Bijv. Ja / dosis">
-            </div>
-            <div>
-              <label for="fragmin5000">Fragmin 5000</label>
-              <input type="text" id="fragmin5000" placeholder="Bijv. Ja / dosis">
-            </div>
-          </div>
-
-          <div class="rij-2">
-            <div>
-              <label for="epo">Epo</label>
-              <input type="text" id="epo" placeholder="Bijv. dosis / IE">
-            </div>
-            <div>
-              <label for="venofer">Venofer</label>
-              <input type="text" id="venofer" placeholder="Bijv. mg ijzer">
-            </div>
-          </div>
-        </div>
-
-        <!-- BLOK 5: SHUNTFLOWMETING -->
-        <div class="sessie-blok">
-          <div class="blok-kop">
-            <span>5. Shuntflow meting</span>
-            <span class="blok-tag">Toegang</span>
-          </div>
-
-          <div class="rij-2">
-            <div>
-              <label for="shuntflowMeting">Shuntflow meting</label>
-              <input type="text" id="shuntflowMeting" placeholder="Bijv. ml/min of datum">
-            </div>
-            <div>
-              <label for="shuntflowResultaat">Shuntflow resultaat</label>
-              <input type="text" id="shuntflowResultaat" placeholder="Bijv. Goed / waarde">
-            </div>
-          </div>
-        </div>
-
-        <!-- BLOK 6: VERSLAG -->
-        <div class="sessie-blok">
-          <div class="blok-kop">
-            <span>6. Verslag</span>
-            <span class="blok-tag">Aantekeningen</span>
-          </div>
-
           <div>
-            <label for="verslag">Verslag</label>
-            <textarea id="verslag" placeholder="Uitgebreid verslag van het verloop van de dialysesessie..."></textarea>
+            <label for="droogGewicht">Droog gewicht (kg)</label>
+            <input type="number" step="0.1" id="droogGewicht" value="118" oninput="updateUf()">
+          </div>
+          <div>
+            <label for="ufAdviesVeld">UF advies</label>
+            <input type="text" id="ufAdviesVeld" readonly value="- L">
           </div>
         </div>
-      </div>
 
-      <button class="btn-opslaan" id="opslaanSessieKnop" onclick="slaSessieOp()">Sessie opslaan</button>
-      <div class="melding" id="sessieMelding"></div>
+        <label for="verslagVeld">Verslag</label>
+        <textarea id="verslagVeld" placeholder="Verslag van de sessie..."></textarea>
+
+        <div style="margin-top:12px;">
+          <button class="actie-btn btn-groen" onclick="slaSessieOp()">Sessie opslaan</button>
+        </div>
+        <div class="melding" id="sessieMelding"></div>
+      </div>
     </section>
 
-    <!-- SECTIE C: OVERZICHT -->
+    <!-- OVERZICHT -->
     <section class="sectie" id="sectie-overzicht">
-      <div class="tabel-kader">
+      <div class="w11-kaart" style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>Status / Tijd</th>
-              <th>Verpleging · Kant · Bed · Machine</th>
-              <th>Pre / Post / Droog</th>
-              <th>UF advies / Ingesteld / Werkelijk</th>
-              <th>Medicatie</th>
-              <th>Shuntflow</th>
+              <th>Datum / Tijd</th>
+              <th>Type</th>
+              <th>Pre / Droog</th>
+              <th>UF advies</th>
               <th>Verslag</th>
-              <th>Acties</th>
+              <th>Wis</th>
             </tr>
           </thead>
-          <tbody id="tabelBody">
-            <tr><td colspan="8">Laden...</td></tr>
+          <tbody id="overzichtBody">
+            <tr><td colspan="6">Laden...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- SECTIE D: INSTELLINGEN (DROOG GEWICHT = 118 ALS EERSTE) -->
+    <!-- INSTELLINGEN -->
     <section class="sectie" id="sectie-instellingen">
-      <div class="w11-kaart" style="max-width: 640px;">
-        <div class="blok-kop">
-          <span>Instellingen</span>
-          <span class="blok-tag">Standaard: 118 kg</span>
-        </div>
-
-        <div style="margin-top:12px;">
-          <label for="instDroogGewicht">Droog gewicht (kg)</label>
-          <input type="number" step="0.1" id="instDroogGewicht" value="118">
-        </div>
-
-        <div class="rij-2" style="margin-top:8px;">
-          <button class="btn-accent" onclick="slaInstellingenOp()">Droog gewicht opslaan</button>
-          <button class="btn-terug" onclick="resetDroogGewicht118()">Terug naar 118 kg</button>
-        </div>
+      <div class="w11-kaart" style="max-width:540px;">
+        <label for="instDroog">Droog gewicht (kg) — standaard 118</label>
+        <input type="number" step="0.1" id="instDroog" value="118">
+        <button class="actie-btn btn-blauw" onclick="slaDroogGewichtOp()">Droog gewicht opslaan</button>
         <div class="melding" id="instMelding"></div>
       </div>
     </section>
@@ -801,622 +473,268 @@
 
   <script type="module">
     import {
-      db, planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
+      db, planningRef, sessiesRef, ref, push, onValue, remove, berekenUfAdvies
     } from "./firebase-config.js";
 
-    const STORAGE_DROOG_KEY = "dialyse_drooggewicht_kg";
-    const STANDAARD_DROOG = 118;
+    // Bouw 60 gele LED's rondom de wijzerplaat
+    const cx = 220;
+    const cy = 220;
+    const ledStraal = 194;
+    const ledGroep = document.getElementById("ledRingGroep");
+    const wijzerGroep = document.getElementById("wijzerplaatGroep");
+    const leds = [];
 
-    function leesDroogGewicht() {
-      const opgeslagen = localStorage.getItem(STORAGE_DROOG_KEY);
-      if (opgeslagen === null || opgeslagen === "") return STANDAARD_DROOG;
-      const n = Number(String(opgeslagen).replace(",", "."));
-      return Number.isFinite(n) && n > 0 ? n : STANDAARD_DROOG;
+    for (let i = 0; i < 60; i++) {
+      const hoekRad = ((i * 6) - 90) * (Math.PI / 180);
+      const isUur = i % 5 === 0;
+      const lengte = isUur ? 18 : 11;
+      const breedte = isUur ? 7.5 : 4.5;
+
+      const x1 = cx + (ledStraal - lengte / 2) * Math.cos(hoekRad);
+      const y1 = cy + (ledStraal - lengte / 2) * Math.sin(hoekRad);
+      const x2 = cx + (ledStraal + lengte / 2) * Math.cos(hoekRad);
+      const y2 = cy + (ledStraal + lengte / 2) * Math.sin(hoekRad);
+
+      const led = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      led.setAttribute("x1", x1.toFixed(2));
+      led.setAttribute("y1", y1.toFixed(2));
+      led.setAttribute("x2", x2.toFixed(2));
+      led.setAttribute("y2", y2.toFixed(2));
+      led.setAttribute("stroke-width", breedte);
+      led.setAttribute("stroke-linecap", "round");
+      led.setAttribute("class", "led-element led-uit");
+      ledGroep.appendChild(led);
+      leds.push({ el: led, isUur });
     }
 
-    function pasDroogGewichtToe(waarde) {
+    // Subtiele uurstreepjes binnen de LED-ring
+    for (let h = 0; h < 12; h++) {
+      const rad = ((h * 30) - 90) * (Math.PI / 180);
+      const x1 = cx + 154 * Math.cos(rad);
+      const y1 = cy + 154 * Math.sin(rad);
+      const x2 = cx + 168 * Math.cos(rad);
+      const y2 = cy + 168 * Math.sin(rad);
+      const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      tick.setAttribute("x1", x1.toFixed(2));
+      tick.setAttribute("y1", y1.toFixed(2));
+      tick.setAttribute("x2", x2.toFixed(2));
+      tick.setAttribute("y2", y2.toFixed(2));
+      tick.setAttribute("stroke", "rgba(255,255,255,0.28)");
+      tick.setAttribute("stroke-width", h % 3 === 0 ? "3.5" : "2");
+      tick.setAttribute("stroke-linecap", "round");
+      wijzerGroep.appendChild(tick);
+    }
+
+    function zetWijzer(el, lengte, achter, hoekGrad) {
+      const rad = (hoekGrad - 90) * (Math.PI / 180);
+      const x2 = cx + lengte * Math.cos(rad);
+      const y2 = cy + lengte * Math.sin(rad);
+      const x1 = cx - achter * Math.cos(rad);
+      const y1 = cy - achter * Math.sin(rad);
+      el.setAttribute("x1", x1.toFixed(2));
+      el.setAttribute("y1", y1.toFixed(2));
+      el.setAttribute("x2", x2.toFixed(2));
+      el.setAttribute("y2", y2.toFixed(2));
+    }
+
+    function updateKlok() {
+      const nu = new Date();
+      const sec = nu.getSeconds() + nu.getMilliseconds() / 1000;
+      const min = nu.getMinutes() + sec / 60;
+      const uur = (nu.getHours() % 12) + min / 60;
+
+      zetWijzer(document.getElementById("uurWijzer"), 98, 16, uur * 30);
+      zetWijzer(document.getElementById("minuutWijzer"), 138, 20, min * 6);
+      zetWijzer(document.getElementById("secondeWijzer"), 156, 26, sec * 6);
+
+      const actieveSec = Math.floor(sec);
+      leds.forEach((item, idx) => {
+        const aan = idx <= actieveSec;
+        item.el.setAttribute("stroke", aan
+          ? (item.isUur ? "#fde047" : "#facc15")
+          : "rgba(250, 204, 21, 0.14)");
+        item.el.style.filter = aan
+          ? (item.isUur ? "drop-shadow(0 0 8px rgba(250,204,21,0.85))" : "drop-shadow(0 0 5px rgba(250,204,21,0.65))")
+          : "none";
+      });
+
+      document.getElementById("digitaalTijd").textContent = nu.toLocaleTimeString("nl-NL", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      document.getElementById("digitaalDatum").textContent = nu.toLocaleDateString("nl-NL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      requestAnimationFrame(updateKlok);
+    }
+
+    requestAnimationFrame(updateKlok);
+
+    // Drooggewicht standaard op 118 kg
+    const DROOG_KEY = "dialyse_drooggewicht_kg";
+    function leesDroog() {
+      const opgeslagen = localStorage.getItem(DROOG_KEY);
+      const n = Number(String(opgeslagen ?? 118).replace(",", "."));
+      return Number.isFinite(n) && n > 0 ? n : 118;
+    }
+
+    function zetDroog(waarde) {
       const n = Number(String(waarde).replace(",", "."));
-      const geldig = Number.isFinite(n) && n > 0 ? n : STANDAARD_DROOG;
-      localStorage.setItem(STORAGE_DROOG_KEY, String(geldig));
-
-      document.getElementById("instDroogGewicht").value = String(geldig);
+      const geldig = Number.isFinite(n) && n > 0 ? n : 118;
+      localStorage.setItem(DROOG_KEY, String(geldig));
+      document.getElementById("instDroog").value = String(geldig);
       document.getElementById("droogGewicht").value = String(geldig);
-      const label = `${String(geldig).replace(".", ",")} kg`;
-      document.getElementById("t4DroogGroot").textContent = label;
-      document.getElementById("t2DroogLabel").textContent = `Droog gewicht ${label} + 0,3`;
-      document.getElementById("blok3DroogTag").textContent = `Droog ${label}`;
-      window.updateUfAdvies();
-      return geldig;
+      document.getElementById("klokDroogGewicht").textContent = `${String(geldig).replace(".", ",")} kg`;
+      window.updateUf();
     }
 
-    let flip = false;
-    setInterval(() => {
-      flip = !flip;
-      for (const n of [1, 2, 3, 4, 5]) {
-        document.getElementById(`t${n}A`).classList.toggle("verborgen", flip);
-        document.getElementById(`t${n}B`).classList.toggle("verborgen", !flip);
-      }
-    }, 4500);
+    window.slaDroogGewichtOp = () => {
+      zetDroog(document.getElementById("instDroog").value);
+      const m = document.getElementById("instMelding");
+      m.textContent = "Opgeslagen.";
+      setTimeout(() => { m.textContent = ""; }, 2000);
+    };
+
+    window.updateUf = () => {
+      const res = berekenUfAdvies(document.getElementById("preGewicht").value, document.getElementById("droogGewicht").value);
+      document.getElementById("ufAdviesVeld").value = res ? `${String(res.uf).replace(".", ",")} L (${res.status})` : "- L";
+    };
 
     const titels = {
-      planning: "Planning & Herhaling",
-      sessie: "Dialysesessie — Gekoppelde blokken",
+      planning: "Planning",
+      sessie: "Sessie invullen",
       overzicht: "Overzicht sessies",
       instellingen: "Instellingen"
     };
 
-    window.openWerkblad = function(sectie) {
-      document.getElementById("tegelStart").style.display = "none";
-      document.getElementById("beeldvullendWerkblad").classList.add("actief");
+    window.openWerkblad = (sectie) => {
+      document.getElementById("klokScherm").style.display = "none";
+      document.getElementById("werkbladScherm").classList.add("actief");
       document.getElementById("werkbladTitel").textContent = titels[sectie] || "Dialyse";
-      document.getElementById("pdfOverzichtKnop").style.display = sectie === "overzicht" ? "inline-block" : "none";
       document.querySelectorAll(".sectie").forEach(el => el.classList.remove("zichtbaar"));
       document.getElementById(`sectie-${sectie}`).classList.add("zichtbaar");
     };
 
-    window.sluitWerkblad = function() {
-      document.getElementById("beeldvullendWerkblad").classList.remove("actief");
-      document.getElementById("tegelStart").style.display = "block";
-    };
-
-    window.slaInstellingenOp = function() {
-      const opgeslagen = pasDroogGewichtToe(document.getElementById("instDroogGewicht").value);
-      const m = document.getElementById("instMelding");
-      m.textContent = `Droog gewicht opgeslagen: ${String(opgeslagen).replace(".", ",")} kg.`;
-      setTimeout(() => { m.textContent = ""; }, 2500);
-    };
-
-    window.resetDroogGewicht118 = function() {
-      pasDroogGewichtToe(STANDAARD_DROOG);
-      const m = document.getElementById("instMelding");
-      m.textContent = "Droog gewicht hersteld op 118 kg.";
-      setTimeout(() => { m.textContent = ""; }, 2500);
+    window.sluitWerkblad = () => {
+      document.getElementById("werkbladScherm").classList.remove("actief");
+      document.getElementById("klokScherm").style.display = "grid";
     };
 
     function pad2(n) { return String(n).padStart(2, "0"); }
-    function formatIsoDate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
-    function formatLocalDT(d) {
+    function formatLocal(d) {
       return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
     }
-    function parseIsoDate(s) {
-      const [y, m, d] = s.split("-").map(Number);
-      return new Date(y, m - 1, d);
-    }
-    function voegUrenToe(localStr, uren) {
-      if (!localStr) return "";
-      const dt = new Date(localStr);
-      if (Number.isNaN(dt.getTime())) return "";
-      dt.setMinutes(dt.getMinutes() + Math.round(uren * 60));
-      return formatLocalDT(dt);
-    }
-    function voegDagenToe(s, dagen) {
-      const d = parseIsoDate(s);
-      d.setDate(d.getDate() + dagen);
-      return formatIsoDate(d);
-    }
-    function voegMaandenToe(s, maanden) {
-      const d = parseIsoDate(s);
-      const dag = d.getDate();
-      d.setDate(1);
-      d.setMonth(d.getMonth() + maanden);
-      const maxD = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-      d.setDate(Math.min(dag, maxD));
-      return formatIsoDate(d);
-    }
-    function voegJarenToe(s, jaren) {
-      const d = parseIsoDate(s);
-      const m = d.getMonth();
-      const dag = d.getDate();
-      d.setFullYear(d.getFullYear() + jaren);
-      d.setMonth(m);
-      const maxD = new Date(d.getFullYear(), m + 1, 0).getDate();
-      d.setDate(Math.min(dag, maxD));
-      return formatIsoDate(d);
-    }
 
-    function bouwHerhaalDatums(startIso, herhaling, eindIso) {
-      if (herhaling === "Geen" || !eindIso || eindIso < startIso) return [startIso];
-      const uit = [];
-      const eind = parseIsoDate(eindIso);
-      if (["Elke dag", "Om de dag", "Ma-wo-vrij", "Di-do-za", "Wekelijks"].includes(herhaling)) {
-        const stap = herhaling === "Om de dag" ? 2 : herhaling === "Wekelijks" ? 7 : 1;
-        let cur = parseIsoDate(startIso);
-        while (cur <= eind) {
-          const w = cur.getDay();
-          if (herhaling === "Ma-wo-vrij") {
-            if ([1, 3, 5].includes(w)) uit.push(formatIsoDate(cur));
-            cur.setDate(cur.getDate() + 1);
-          } else if (herhaling === "Di-do-za") {
-            if ([2, 4, 6].includes(w)) uit.push(formatIsoDate(cur));
-            cur.setDate(cur.getDate() + 1);
-          } else {
-            uit.push(formatIsoDate(cur));
-            cur.setDate(cur.getDate() + stap);
-          }
-        }
-      } else if (herhaling === "Maandelijks") {
-        let i = 0;
-        while (true) {
-          const k = voegMaandenToe(startIso, i++);
-          if (parseIsoDate(k) > eind) break;
-          uit.push(k);
-        }
-      } else if (herhaling === "Jaarlijks") {
-        let i = 0;
-        while (true) {
-          const k = voegJarenToe(startIso, i++);
-          if (parseIsoDate(k) > eind) break;
-          uit.push(k);
-        }
-      }
-      return uit.length ? uit : [startIso];
-    }
-
-    function duurUrenVoorType(type) {
-      return type === "Nachtdialyse" ? 7.5 : 4;
-    }
-
-    window.berekenDuur = function() {
-      const sVal = document.getElementById("startDatumTijd").value;
-      const eVal = document.getElementById("stopDatumTijd").value;
-      const doel = document.getElementById("duur");
-      if (!sVal || !eVal) {
-        doel.value = "";
-        return "";
-      }
-      const diffMin = Math.round((new Date(eVal) - new Date(sVal)) / 60000);
-      if (!Number.isFinite(diffMin) || diffMin <= 0) {
-        doel.value = "";
-        return "";
-      }
-      const uren = Math.floor(diffMin / 60);
-      const min = diffMin % 60;
-      const tekst = min > 0 ? `${uren}u ${min}m` : `${uren}u`;
-      doel.value = tekst;
-      return tekst;
-    };
-
-    const vandaagIso = formatIsoDate(new Date());
-    const standaardDT = `${vandaagIso}T08:00`;
-
-    document.getElementById("planStartDatum").value = vandaagIso;
-    document.getElementById("herhalingEindDatum").value = voegDagenToe(vandaagIso, 14);
-    document.getElementById("planAfspraakDT").value = standaardDT;
-    document.getElementById("planStartDT").value = standaardDT;
-    document.getElementById("planStopDT").value = voegUrenToe(standaardDT, duurUrenVoorType("Overdag"));
-
-    document.getElementById("afspraakDatumTijd").value = standaardDT;
-    document.getElementById("startDatumTijd").value = standaardDT;
-    document.getElementById("stopDatumTijd").value = voegUrenToe(standaardDT, duurUrenVoorType("Overdag"));
-    window.berekenDuur();
-
-    let actuelePlanning = {};
-    let actueleSessies = {};
-    let geselecteerdePlanId = "";
-    let bewerkSessieId = "";
-
-    window.bijPlanAfspraakWijziging = function() {
-      const a = document.getElementById("planAfspraakDT").value;
-      if (!a) return;
-      document.getElementById("planStartDT").value = a;
-      document.getElementById("planStopDT").value = voegUrenToe(a, duurUrenVoorType(document.getElementById("planType").value));
-    };
-
-    window.bijPlanWijziging = function() {
-      const s = document.getElementById("planStartDT").value || document.getElementById("planAfspraakDT").value;
+    window.herberekenPlanStop = () => {
+      const s = document.getElementById("planStartDT").value;
       if (!s) return;
-      document.getElementById("planStopDT").value = voegUrenToe(s, duurUrenVoorType(document.getElementById("planType").value));
+      const dt = new Date(s);
+      const uren = document.getElementById("planType").value === "Nachtdialyse" ? 7.5 : 4;
+      dt.setMinutes(dt.getMinutes() + Math.round(uren * 60));
+      document.getElementById("planStopDT").value = formatLocal(dt);
     };
 
-    window.bijPlanStartDatumWijziging = function() {
-      const d = document.getElementById("planStartDatum").value;
-      if (!d) return;
-      if (document.getElementById("herhalingEindDatum").value < d) {
-        document.getElementById("herhalingEindDatum").value = voegDagenToe(d, 14);
-      }
-      const tijd = (document.getElementById("planAfspraakDT").value || `${d}T08:00`).slice(11, 16) || "08:00";
-      const nieuw = `${d}T${tijd}`;
-      document.getElementById("planAfspraakDT").value = nieuw;
-      document.getElementById("planStartDT").value = nieuw;
-      document.getElementById("planStopDT").value = voegUrenToe(nieuw, duurUrenVoorType(document.getElementById("planType").value));
-    };
+    const nuStart = new Date();
+    nuStart.setMinutes(0, 0, 0);
+    document.getElementById("planStartDT").value = formatLocal(nuStart);
+    window.herberekenPlanStop();
 
-    window.wisselHerhaling = function() {
-      const h = document.getElementById("herhalingKeuze").value;
-      document.getElementById("herhalingEindVak").style.display = h !== "Geen" ? "block" : "none";
-    };
-
-    window.bijSessieAfspraakWijziging = function() {
-      const a = document.getElementById("afspraakDatumTijd").value;
-      if (!a) return;
-      document.getElementById("startDatumTijd").value = a;
-      document.getElementById("stopDatumTijd").value = voegUrenToe(a, duurUrenVoorType(document.getElementById("sessieType").value));
-      window.berekenDuur();
-    };
-
-    window.bijSessieTypeOfTijdWijziging = function() {
-      const s = document.getElementById("startDatumTijd").value;
-      const type = document.getElementById("sessieType").value;
-      if (s) {
-        document.getElementById("stopDatumTijd").value = voegUrenToe(s, duurUrenVoorType(type));
-      }
-      window.berekenDuur();
-    };
-
-    window.updateUfAdvies = function() {
-      const res = berekenUfAdvies(document.getElementById("preGewicht").value, document.getElementById("droogGewicht").value);
-      const balk = document.getElementById("ufBalk");
-      if (!res) {
-        document.getElementById("ufAdviesWaarde").textContent = "- L";
-        document.getElementById("ufAdviesStatus").textContent = "Vul Pre gewicht in";
-        balk.style.borderLeftColor = "#71717a";
-        return;
-      }
-      document.getElementById("ufAdviesWaarde").textContent = `${String(res.uf).replace(".", ",")} L`;
-      document.getElementById("ufAdviesStatus").textContent = res.status;
-      balk.style.borderLeftColor = res.kleur;
-    };
-
-    window.voegPlanningToe = async function() {
+    window.voegPlanningToe = async () => {
+      const startDT = document.getElementById("planStartDT").value;
+      const stopDT = document.getElementById("planStopDT").value;
       const type = document.getElementById("planType").value;
-      const startDatum = document.getElementById("planStartDatum").value;
-      const herhaling = document.getElementById("herhalingKeuze").value;
-      const eindHerhaling = document.getElementById("herhalingEindDatum").value;
-      const afspraakDT = document.getElementById("planAfspraakDT").value;
-      const startDT = document.getElementById("planStartDT").value || afspraakDT;
-      const stopDT = document.getElementById("planStopDT").value || voegUrenToe(startDT, duurUrenVoorType(type));
-      const notitie = document.getElementById("planNotitie").value.trim();
-      if (!startDatum) return;
-
-      const datums = bouwHerhaalDatums(startDatum, herhaling, eindHerhaling);
-      const reeksId = datums.length > 1 ? `reeks_${Date.now()}` : null;
-
-      const baseStart = new Date(startDT);
-      const baseStop = new Date(stopDT);
-      const baseAfspraak = new Date(afspraakDT || startDT);
-      const offStart = Math.round((baseStart - parseIsoDate(startDatum)) / 60000);
-      const offStop = Math.round((baseStop - parseIsoDate(startDatum)) / 60000);
-      const offAfspraak = Math.round((baseAfspraak - parseIsoDate(startDatum)) / 60000);
-
-      for (const dIso of datums) {
-        const dagObj = parseIsoDate(dIso);
-        await push(planningRef, {
-          reeksId,
-          type,
-          datum: dIso,
-          eindDatum: formatLocalDT(new Date(dagObj.getTime() + offStop * 60000)).slice(0, 10),
-          afspraakDatumTijd: formatLocalDT(new Date(dagObj.getTime() + offAfspraak * 60000)),
-          startDatumTijd: formatLocalDT(new Date(dagObj.getTime() + offStart * 60000)),
-          stopDatumTijd: formatLocalDT(new Date(dagObj.getTime() + offStop * 60000)),
-          herhaling,
-          notitie,
-          status: "Gepland",
-          timestamp: Date.now()
-        });
-      }
-
-      document.getElementById("planNotitie").value = "";
-      document.getElementById("planMelding").textContent =
-        datums.length > 1 ? `${datums.length} sessies in de planning gezet.` : "Gepland.";
-      setTimeout(() => { document.getElementById("planMelding").textContent = ""; }, 2500);
+      if (!startDT) return;
+      await push(planningRef, {
+        type,
+        datum: startDT.slice(0, 10),
+        startDatumTijd: startDT,
+        stopDatumTijd: stopDT,
+        status: "Gepland",
+        timestamp: Date.now()
+      });
+      document.getElementById("planMelding").textContent = "Gepland.";
+      setTimeout(() => { document.getElementById("planMelding").textContent = ""; }, 2000);
     };
 
-    window.kiesPlanUitSelect = function() {
-      geselecteerdePlanId = document.getElementById("gekozenPlanSelect").value || "";
-      const item = actuelePlanning[geselecteerdePlanId];
-      if (!item) return;
+    window.verwijderPlanning = (id) => remove(ref(db, `dialysePlanning/${id}`));
 
-      document.getElementById("sessieType").value = item.type || "Overdag";
-      if (item.afspraakDatumTijd) document.getElementById("afspraakDatumTijd").value = item.afspraakDatumTijd;
-      if (item.startDatumTijd) document.getElementById("startDatumTijd").value = item.startDatumTijd;
-      if (item.stopDatumTijd) document.getElementById("stopDatumTijd").value = item.stopDatumTijd;
-      else window.bijSessieTypeOfTijdWijziging();
-      window.berekenDuur();
-      if (item.notitie && !document.getElementById("verslag").value) {
-        document.getElementById("verslag").value = item.notitie;
-      }
-    };
-
-    window.verwijderPlanning = function(id) {
-      if (geselecteerdePlanId === id) geselecteerdePlanId = "";
-      remove(ref(db, `dialysePlanning/${id}`));
-    };
-
-    window.verwijderReeks = async function(reeksId) {
-      for (const [id, item] of Object.entries(actuelePlanning)) {
-        if (item.reeksId === reeksId) {
-          if (geselecteerdePlanId === id) geselecteerdePlanId = "";
-          await remove(ref(db, `dialysePlanning/${id}`));
-        }
-      }
-    };
-
-    window.slaSessieOp = async function() {
+    window.slaSessieOp = async () => {
       const pre = Number(String(document.getElementById("preGewicht").value).replace(",", "."));
-      const post = Number(String(document.getElementById("postGewicht").value).replace(",", ".")) || null;
-      const droog = Number(String(document.getElementById("droogGewicht").value).replace(",", ".")) || leesDroogGewicht();
-      const geschat = Number(String(document.getElementById("geschatGewicht").value).replace(",", ".")) || null;
-
+      const droog = Number(String(document.getElementById("droogGewicht").value).replace(",", ".")) || leesDroog();
       const melding = document.getElementById("sessieMelding");
       if (!pre) {
         melding.style.color = "#f87171";
-        melding.textContent = "Vul eerst het Pre gewicht in.";
+        melding.textContent = "Vul eerst Pre gewicht in.";
         return;
       }
-
       const res = berekenUfAdvies(pre, droog);
-      const statusWaarde = document.getElementById("status").value;
-      const typeWaarde = document.getElementById("sessieType").value;
-      const afspraakDT = document.getElementById("afspraakDatumTijd").value;
-      const startDT = document.getElementById("startDatumTijd").value || afspraakDT || `${vandaagIso}T08:00`;
-      const stopDT = document.getElementById("stopDatumTijd").value || voegUrenToe(startDT, duurUrenVoorType(typeWaarde));
-      const duurTekst = window.berekenDuur();
-
-      const payload = {
-        planId: geselecteerdePlanId || null,
-        status: statusWaarde,
-        type: typeWaarde,
-        datumStart: startDT.slice(0, 10),
-        afspraakDatumTijd: afspraakDT,
-        startDatumTijd: startDT,
-        stopDatumTijd: stopDT,
-        duur: duurTekst,
-        verpleging: document.getElementById("verpleging").value.trim(),
-        kant: document.getElementById("kant").value,
-        bed: document.getElementById("bed").value.trim(),
-        machine: document.getElementById("machine").value.trim(),
+      await push(sessiesRef, {
+        type: "Sessie",
+        datumStart: new Date().toISOString().slice(0, 10),
         preGewicht: pre,
-        postGewicht: post,
         droogGewicht: droog,
-        geschatGewicht: geschat,
         ufAdvies: res.uf,
-        ufIngesteld: document.getElementById("ufIngesteld").value.trim(),
-        ufWerkelijk: document.getElementById("ufWerkelijk").value.trim(),
-        fragmin2500: document.getElementById("fragmin2500").value.trim(),
-        fragmin5000: document.getElementById("fragmin5000").value.trim(),
-        epo: document.getElementById("epo").value.trim(),
-        venofer: document.getElementById("venofer").value.trim(),
-        shuntflowMeting: document.getElementById("shuntflowMeting").value.trim(),
-        shuntflowResultaat: document.getElementById("shuntflowResultaat").value.trim(),
-        verslag: document.getElementById("verslag").value.trim(),
+        verslag: document.getElementById("verslagVeld").value.trim(),
         timestamp: Date.now()
-      };
-
-      if (bewerkSessieId) {
-        await update(ref(db, `dialyseSessies/${bewerkSessieId}`), payload);
-        bewerkSessieId = "";
-        document.getElementById("opslaanSessieKnop").textContent = "Sessie opslaan";
-      } else {
-        await push(sessiesRef, payload);
-        if (geselecteerdePlanId && actuelePlanning[geselecteerdePlanId] && statusWaarde === "Afgerond") {
-          await update(ref(db, `dialysePlanning/${geselecteerdePlanId}`), { status: "Afgerond" });
-        }
-      }
-
-      geselecteerdePlanId = "";
-      document.getElementById("gekozenPlanSelect").value = "";
+      });
       document.getElementById("preGewicht").value = "";
-      document.getElementById("postGewicht").value = "";
-      document.getElementById("geschatGewicht").value = "";
-      document.getElementById("ufIngesteld").value = "";
-      document.getElementById("ufWerkelijk").value = "";
-      document.getElementById("fragmin2500").value = "";
-      document.getElementById("fragmin5000").value = "";
-      document.getElementById("epo").value = "";
-      document.getElementById("venofer").value = "";
-      document.getElementById("shuntflowMeting").value = "";
-      document.getElementById("shuntflowResultaat").value = "";
-      document.getElementById("verslag").value = "";
-      document.getElementById("droogGewicht").value = String(leesDroogGewicht());
-      window.updateUfAdvies();
-
+      document.getElementById("verslagVeld").value = "";
+      window.updateUf();
       melding.style.color = "#4ade80";
-      melding.textContent = "Sessie opgeslagen!";
-      setTimeout(() => { melding.textContent = ""; }, 2500);
+      melding.textContent = "Opgeslagen.";
+      setTimeout(() => { melding.textContent = ""; }, 2000);
     };
 
-    window.bewerkSessie = function(id) {
-      const r = actueleSessies[id];
-      if (!r) return;
-      bewerkSessieId = id;
-      document.getElementById("opslaanSessieKnop").textContent = "Wijzigingen opslaan";
-
-      document.getElementById("status").value = r.status || "Gepland";
-      document.getElementById("sessieType").value = r.type || "Overdag";
-      if (r.afspraakDatumTijd) document.getElementById("afspraakDatumTijd").value = r.afspraakDatumTijd;
-      if (r.startDatumTijd) document.getElementById("startDatumTijd").value = r.startDatumTijd;
-      if (r.stopDatumTijd) document.getElementById("stopDatumTijd").value = r.stopDatumTijd;
-      window.berekenDuur();
-
-      document.getElementById("verpleging").value = r.verpleging || "";
-      document.getElementById("kant").value = r.kant || "";
-      document.getElementById("bed").value = r.bed || "";
-      document.getElementById("machine").value = r.machine || "";
-
-      document.getElementById("preGewicht").value = r.preGewicht ?? "";
-      document.getElementById("postGewicht").value = r.postGewicht ?? "";
-      document.getElementById("droogGewicht").value = r.droogGewicht ?? leesDroogGewicht();
-      document.getElementById("geschatGewicht").value = r.geschatGewicht ?? "";
-      document.getElementById("ufIngesteld").value = r.ufIngesteld || "";
-      document.getElementById("ufWerkelijk").value = r.ufWerkelijk || "";
-
-      document.getElementById("fragmin2500").value = r.fragmin2500 || "";
-      document.getElementById("fragmin5000").value = r.fragmin5000 || "";
-      document.getElementById("epo").value = r.epo || "";
-      document.getElementById("venofer").value = r.venofer || "";
-
-      document.getElementById("shuntflowMeting").value = r.shuntflowMeting || "";
-      document.getElementById("shuntflowResultaat").value = r.shuntflowResultaat || "";
-      document.getElementById("verslag").value = r.verslag || "";
-
-      window.updateUfAdvies();
-      window.openWerkblad("sessie");
-    };
-
-    window.verwijderSessie = function(id) {
-      remove(ref(db, `dialyseSessies/${id}`));
-    };
-
-    window.exportSessiePdf = function(id) {
-      const r = actueleSessies[id];
-      if (!r) return;
-      const advies = berekenUfAdvies(r.preGewicht, r.droogGewicht) || { status: "-" };
-      const win = window.open("", "_blank", "width=800,height=700");
-      win.document.write(`
-        <!DOCTYPE html><html lang="nl"><head><meta charset="UTF-8"><title>Dialyse Sessieverslag</title>
-        <style>body{font-family:"Segoe UI",sans-serif;padding:24px;color:#111;}h1{margin-top:0;}h2{font-size:1.05rem;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:4px;}table{width:100%;border-collapse:collapse;}td{padding:6px 10px;border-bottom:1px solid #e5e7eb;}</style></head>
-        <body>
-          <h1>Dialyse Sessierapport</h1>
-          <h2>Status &amp; Tijdschema</h2>
-          <table>
-            <tr><td><strong>Status</strong></td><td>${r.status || "-"}</td><td><strong>Type</strong></td><td>${r.type || "-"}</td></tr>
-            <tr><td><strong>Afspraak</strong></td><td>${(r.afspraakDatumTijd || "-").replace("T", " ")}</td><td><strong>Duur</strong></td><td>${r.duur || "-"}</td></tr>
-            <tr><td><strong>Start</strong></td><td>${(r.startDatumTijd || "-").replace("T", " ")}</td><td><strong>Stop</strong></td><td>${(r.stopDatumTijd || "-").replace("T", " ")}</td></tr>
-          </table>
-          <h2>Verpleging, Kant &amp; Apparatuur</h2>
-          <table>
-            <tr><td><strong>Verpleging</strong></td><td>${r.verpleging || "-"}</td><td><strong>Kant</strong></td><td>${r.kant || "-"}</td></tr>
-            <tr><td><strong>Bed</strong></td><td>${r.bed || "-"}</td><td><strong>Machine</strong></td><td>${r.machine || "-"}</td></tr>
-          </table>
-          <h2>Gewichten &amp; UF</h2>
-          <table>
-            <tr><td><strong>Pre gewicht</strong></td><td>${r.preGewicht ?? "-"} kg</td><td><strong>Post gewicht</strong></td><td>${r.postGewicht ?? "-"} kg</td></tr>
-            <tr><td><strong>Droog gewicht</strong></td><td>${r.droogGewicht ?? leesDroogGewicht()} kg</td><td><strong>Geschat gewicht</strong></td><td>${r.geschatGewicht ?? "-"} kg</td></tr>
-            <tr><td><strong>UF advies</strong></td><td>${String(r.ufAdvies ?? "-").replace(".", ",")} L (${advies.status})</td><td><strong>UF ingesteld / werkelijk</strong></td><td>${r.ufIngesteld || "-"} / ${r.ufWerkelijk || "-"}</td></tr>
-          </table>
-          <h2>Medicatie &amp; Shuntflow</h2>
-          <table>
-            <tr><td><strong>Fragmin 2500</strong></td><td>${r.fragmin2500 || "-"}</td><td><strong>Fragmin 5000</strong></td><td>${r.fragmin5000 || "-"}</td></tr>
-            <tr><td><strong>Epo</strong></td><td>${r.epo || "-"}</td><td><strong>Venofer</strong></td><td>${r.venofer || "-"}</td></tr>
-            <tr><td><strong>Shuntflow meting</strong></td><td>${r.shuntflowMeting || "-"}</td><td><strong>Shuntflow resultaat</strong></td><td>${r.shuntflowResultaat || "-"}</td></tr>
-          </table>
-          <h2>Verslag</h2>
-          <p>${(r.verslag || "-").replace(/\n/g, "<br>")}</p>
-          <script>window.onload=()=>window.print();<\/script>
-        </body></html>
-      `);
-      win.document.close();
-    };
-
-    window.exportOverzichtPdf = function() {
-      window.print();
-    };
-
-    function renderPlanning() {
-      const entries = Object.entries(actuelePlanning)
-        .map(([id, v]) => ({ id, ...v }))
-        .sort((a, b) => (a.startDatumTijd || a.datum).localeCompare(b.startDatumTijd || b.datum));
-      const open = entries.filter(p => p.status !== "Afgerond");
-
-      document.getElementById("t1OpenAantal").textContent = `${open.length} open`;
-      if (open.length) {
-        const e = open[0];
-        const sStr = (e.startDatumTijd || e.datum || "").replace("T", " ");
-        const eStr = (e.stopDatumTijd || e.eindDatum || e.datum || "").replace("T", " ");
-        document.getElementById("t1VolgendeStart").textContent = sStr;
-        document.getElementById("t1VolgendeType").textContent = e.type;
-        document.getElementById("t1VolgendeStop").textContent = `Stop: ${eStr}${e.notitie ? ` · ${e.notitie}` : ""}`;
-      } else {
-        document.getElementById("t1VolgendeStart").textContent = "Geen sessie";
-        document.getElementById("t1VolgendeType").textContent = "Planning";
-        document.getElementById("t1VolgendeStop").textContent = "Klik opent alleen de planning";
-      }
-
-      const sel = document.getElementById("gekozenPlanSelect");
-      sel.innerHTML = `<option value="">-- Nieuwe / losse sessie --</option>` +
-        open.map(p => `<option value="${p.id}">${(p.startDatumTijd || p.datum).replace("T", " ")} — ${p.type}</option>`).join("");
-      sel.value = geselecteerdePlanId;
-
-      const lijst = document.getElementById("planningLijst");
-      if (!entries.length) {
-        lijst.innerHTML = `<p style="color:#a1a1aa;">Nog niets gepland.</p>`;
-        return;
-      }
-      lijst.innerHTML = entries.map(p => {
-        const klaar = p.status === "Afgerond";
-        const sStr = (p.startDatumTijd || p.datum || "").replace("T", " ");
-        const eStr = (p.stopDatumTijd || p.eindDatum || p.datum || "").replace("T", " ");
-        return `
-          <div class="plan-kaart ${klaar ? "afgerond" : ""}">
-            <div>
-              <strong>${p.type}</strong> · Start: ${sStr} &rarr; Stop: ${eStr}
-              ${p.herhaling && p.herhaling !== "Geen" ? ` · ${p.herhaling}` : ""}
-              <span class="status-chip ${klaar ? "klaar" : ""}">${p.status || "Gepland"}</span>
-              ${p.notitie ? `<div style="font-size:0.84rem;color:#a1a1aa;margin-top:3px;">${p.notitie}</div>` : ""}
-            </div>
-            <div class="actie-rij">
-              <button class="btn-klein btn-wis" onclick="verwijderPlanning('${p.id}')">Wis</button>
-              ${p.reeksId ? `<button class="btn-klein btn-terug" onclick="verwijderReeks('${p.reeksId}')">Wis reeks</button>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+    window.verwijderSessie = (id) => remove(ref(db, `dialyseSessies/${id}`));
 
     onValue(planningRef, (snap) => {
-      actuelePlanning = snap.val() || {};
-      if (geselecteerdePlanId && !actuelePlanning[geselecteerdePlanId]) geselecteerdePlanId = "";
-      renderPlanning();
+      const val = snap.val() || {};
+      const lijst = Object.entries(val).map(([id, v]) => ({ id, ...v })).filter(p => p.status !== "Afgerond");
+      document.getElementById("klokVolgendeSessie").textContent = lijst.length
+        ? `${lijst[0].type} · ${(lijst[0].startDatumTijd || lijst[0].datum).replace("T", " ")}`
+        : "Geen geplande sessie";
+      document.getElementById("klokVolgendeDetail").textContent = lijst.length
+        ? `Stop: ${(lijst[0].stopDatumTijd || "").replace("T", " ") || "-"}`
+        : "Klik op Planning om sessies in te plannen";
+
+      const container = document.getElementById("planningLijst");
+      container.innerHTML = lijst.length
+        ? lijst.map(p => `
+            <div class="plan-rij">
+              <div><strong>${p.type}</strong> · ${(p.startDatumTijd || p.datum).replace("T", " ")} &rarr; ${(p.stopDatumTijd || "").slice(11, 16) || ""}</div>
+              <button class="actie-btn btn-rood" onclick="verwijderPlanning('${p.id}')">Wis</button>
+            </div>
+          `).join("")
+        : `<p style="color:#a1a1aa;">Nog geen sessies gepland.</p>`;
     });
 
     onValue(sessiesRef, (snap) => {
       const val = snap.val() || {};
-      actueleSessies = val;
-      const tbody = document.getElementById("tabelBody");
       const rijen = Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a, b) => b.timestamp - a.timestamp);
-
-      if (!rijen.length) {
-        tbody.innerHTML = `<tr><td colspan="8">Nog geen sessies ingevuld.</td></tr>`;
-        document.getElementById("t3Aantal").textContent = "0 sessies";
-        document.getElementById("t3Laatste").textContent = "-";
-        document.getElementById("t2LaatsteUf").textContent = "- L";
-        return;
+      if (rijen.length) {
+        document.getElementById("klokLaatsteUf").textContent = `Laatste UF-advies: ${String(rijen[0].ufAdvies).replace(".", ",")} L`;
       }
-
-      document.getElementById("t3Aantal").textContent = `${rijen.length} sessies`;
-      document.getElementById("t3Laatste").textContent = rijen[0].datumStart || "-";
-      document.getElementById("t2LaatsteUf").textContent = `${String(rijen[0].ufAdvies).replace(".", ",")} L`;
-
-      tbody.innerHTML = rijen.map(r => {
-        const advies = berekenUfAdvies(r.preGewicht, r.droogGewicht) || { kleur: "#52525b" };
-        const tijdStr = r.startDatumTijd
-          ? `${r.startDatumTijd.replace("T", " ")} (${r.duur || "-"})`
-          : r.datumStart || "-";
-        const medStr = [
-          r.fragmin2500 ? `F2500: ${r.fragmin2500}` : "",
-          r.fragmin5000 ? `F5000: ${r.fragmin5000}` : "",
-          r.epo ? `Epo: ${r.epo}` : "",
-          r.venofer ? `Venofer: ${r.venofer}` : ""
-        ].filter(Boolean).join(" · ") || "-";
-
-        const shuntStr = [r.shuntflowMeting, r.shuntflowResultaat].filter(Boolean).join(" → ") || "-";
-        const zorgStr = [r.verpleging, r.kant, r.bed, r.machine].filter(Boolean).join(" · ") || "-";
-
-        return `
-          <tr>
-            <td><strong>${r.status || "-"}</strong><br><span style="color:#a1a1aa;font-size:0.82rem;">${tijdStr}</span></td>
-            <td>${zorgStr}</td>
-            <td>Pre: ${r.preGewicht ?? "-"}<br>Post: ${r.postGewicht ?? "-"} · Droog: ${r.droogGewicht ?? leesDroogGewicht()}</td>
-            <td>
-              <span class="uf-pil" style="background:${advies.kleur};">${String(r.ufAdvies ?? "-").replace(".", ",")} L</span>
-              <div style="font-size:0.8rem;color:#a1a1aa;margin-top:3px;">In: ${r.ufIngesteld || "-"} · Werk: ${r.ufWerkelijk || "-"}</div>
-            </td>
-            <td>${medStr}</td>
-            <td>${shuntStr}</td>
-            <td>${r.verslag || "-"}</td>
-            <td>
-              <div class="actie-rij">
-                <button class="btn-klein btn-wis" onclick="verwijderSessie('${r.id}')">Wis</button>
-                <button class="btn-klein btn-bewerk" onclick="bewerkSessie('${r.id}')">Bewerk</button>
-                <button class="btn-klein btn-pdf" onclick="exportSessiePdf('${r.id}')">PDF</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
+      const body = document.getElementById("overzichtBody");
+      body.innerHTML = rijen.length
+        ? rijen.map(r => `
+            <tr>
+              <td>${r.datumStart || "-"}</td>
+              <td>${r.type || "-"}</td>
+              <td>${r.preGewicht ?? "-"} / ${r.droogGewicht ?? leesDroog()} kg</td>
+              <td>${String(r.ufAdvies ?? "-").replace(".", ",")} L</td>
+              <td>${r.verslag || "-"}</td>
+              <td><button class="actie-btn btn-rood" onclick="verwijderSessie('${r.id}')">Wis</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6">Nog geen sessies.</td></tr>`;
     });
 
-    pasDroogGewichtToe(leesDroogGewicht());
+    zetDroog(leesDroog());
   </script>
 </body>
 </html>
