@@ -153,7 +153,7 @@
     </header>
 
     <div class="grid-2">
-      <!-- Linker kolom: Planning -->
+      <!-- Linker kolom: Planning & herhaling -->
       <div class="kaart">
         <h2>1. Planning maken</h2>
 
@@ -166,14 +166,34 @@
             </select>
           </div>
           <div>
-            <label for="planDatum">Datum</label>
-            <input type="date" id="planDatum">
+            <label for="planDatum">Startdatum</label>
+            <input type="date" id="planDatum" onchange="syncEindHerhaling()">
           </div>
         </div>
 
         <div id="planEindVak" style="display:none;">
-          <label for="planEindDatum">Einddatum (nachtdialyse)</label>
+          <label for="planEindDatum">Einddatum sessie (nachtdialyse)</label>
           <input type="date" id="planEindDatum">
+        </div>
+
+        <div class="rij-2">
+          <div>
+            <label for="herhalingKeuze">Herhaling</label>
+            <select id="herhalingKeuze" onchange="wisselHerhaling()">
+              <option value="Geen">Geen</option>
+              <option value="Elke dag">Elke dag</option>
+              <option value="Om de dag">Om de dag</option>
+              <option value="Ma-wo-vrij">Ma-wo-vrij</option>
+              <option value="Di-do-za">Di-do-za</option>
+              <option value="Wekelijks">Wekelijks</option>
+              <option value="Maandelijks">Maandelijks</option>
+              <option value="Jaarlijks">Jaarlijks</option>
+            </select>
+          </div>
+          <div id="herhalingEindVak" style="display:none;">
+            <label for="herhalingEindDatum">Einddatum herhaling</label>
+            <input type="date" id="herhalingEindDatum">
+          </div>
         </div>
 
         <label for="planNotitie">Notitie bij planning (optioneel)</label>
@@ -284,9 +304,105 @@
       planningRef, sessiesRef, ref, push, onValue, remove, update, berekenUfAdvies
     } from "./firebase-config.js";
 
-    const vandaag = new Date().toISOString().split("T")[0];
+    function formatIso(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseIso(isoStr) {
+      const [y, m, d] = isoStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function dagenVerschil(startIso, eindIso) {
+      const a = parseIso(startIso);
+      const b = parseIso(eindIso);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function voegDagenToe(isoStr, dagen) {
+      const d = parseIso(isoStr);
+      d.setDate(d.getDate() + dagen);
+      return formatIso(d);
+    }
+
+    function voegMaandenToe(isoStr, maanden) {
+      const d = parseIso(isoStr);
+      const doelDag = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + maanden);
+      const maxDagInMaand = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(doelDag, maxDagInMaand));
+      return formatIso(d);
+    }
+
+    function voegJarenToe(isoStr, jaren) {
+      const d = parseIso(isoStr);
+      const doelMaand = d.getMonth();
+      const doelDag = d.getDate();
+      d.setFullYear(d.getFullYear() + jaren);
+      d.setMonth(doelMaand);
+      const maxDagInMaand = new Date(d.getFullYear(), doelMaand + 1, 0).getDate();
+      d.setDate(Math.min(doelDag, maxDagInMaand));
+      return formatIso(d);
+    }
+
+    function bouwHerhaalDatums(startIso, herhaling, eindHerhalingIso) {
+      if (herhaling === "Geen" || !eindHerhalingIso || eindHerhalingIso < startIso) {
+        return [startIso];
+      }
+
+      const uitkomst = [];
+      const eind = parseIso(eindHerhalingIso);
+
+      if (herhaling === "Elke dag" || herhaling === "Om de dag" || herhaling === "Ma-wo-vrij" || herhaling === "Di-do-za" || herhaling === "Wekelijks") {
+        let stap = 1;
+        if (herhaling === "Om de dag") stap = 2;
+        if (herhaling === "Wekelijks") stap = 7;
+
+        let cur = parseIso(startIso);
+        while (cur <= eind) {
+          const dagNr = cur.getDay(); // 0=zo, 1=ma, 2=di, 3=wo, 4=do, 5=vr, 6=za
+          if (herhaling === "Ma-wo-vrij") {
+            if (dagNr === 1 || dagNr === 3 || dagNr === 5) uitkomst.push(formatIso(cur));
+            cur.setDate(cur.getDate() + 1);
+          } else if (herhaling === "Di-do-za") {
+            if (dagNr === 2 || dagNr === 4 || dagNr === 6) uitkomst.push(formatIso(cur));
+            cur.setDate(cur.getDate() + 1);
+          } else {
+            uitkomst.push(formatIso(cur));
+            cur.setDate(cur.getDate() + stap);
+          }
+        }
+      } else if (herhaling === "Maandelijks") {
+        let idx = 0;
+        while (true) {
+          const kandidaatIso = voegMaandenToe(startIso, idx);
+          if (parseIso(kandidaatIso) > eind) break;
+          uitkomst.push(kandidaatIso);
+          idx++;
+        }
+      } else if (herhaling === "Jaarlijks") {
+        let idx = 0;
+        while (true) {
+          const kandidaatIso = voegJarenToe(startIso, idx);
+          if (parseIso(kandidaatIso) > eind) break;
+          uitkomst.push(kandidaatIso);
+          idx++;
+        }
+      }
+
+      return uitkomst.length ? uitkomst : [startIso];
+    }
+
+    const vandaag = formatIso(new Date());
+    const overTweeWeken = voegDagenToe(vandaag, 14);
+
     document.getElementById("planDatum").value = vandaag;
     document.getElementById("planEindDatum").value = vandaag;
+    document.getElementById("herhalingEindDatum").value = overTweeWeken;
     document.getElementById("sessieDatum").value = vandaag;
     document.getElementById("sessieEindDatum").value = vandaag;
 
@@ -296,6 +412,26 @@
     window.wisselPlanDatum = function() {
       const isNacht = document.getElementById("planType").value === "Nachtdialyse";
       document.getElementById("planEindVak").style.display = isNacht ? "block" : "none";
+    };
+
+    window.wisselHerhaling = function() {
+      const herhaling = document.getElementById("herhalingKeuze").value;
+      const vak = document.getElementById("herhalingEindVak");
+      vak.style.display = herhaling !== "Geen" ? "block" : "none";
+      if (herhaling !== "Geen" && document.getElementById("herhalingEindDatum").value < document.getElementById("planDatum").value) {
+        document.getElementById("herhalingEindDatum").value = voegDagenToe(document.getElementById("planDatum").value, 14);
+      }
+    };
+
+    window.syncEindHerhaling = function() {
+      const start = document.getElementById("planDatum").value;
+      if (!start) return;
+      if (document.getElementById("planEindDatum").value < start) {
+        document.getElementById("planEindDatum").value = start;
+      }
+      if (document.getElementById("herhalingEindDatum").value < start) {
+        document.getElementById("herhalingEindDatum").value = voegDagenToe(start, 14);
+      }
     };
 
     window.wisselSessieDatum = function() {
@@ -324,23 +460,38 @@
     window.voegPlanningToe = async function() {
       const type = document.getElementById("planType").value;
       const datum = document.getElementById("planDatum").value;
-      const eindDatum = type === "Nachtdialyse" ? document.getElementById("planEindDatum").value : datum;
+      const eindDatumSessie = type === "Nachtdialyse" ? document.getElementById("planEindDatum").value : datum;
+      const herhaling = document.getElementById("herhalingKeuze").value;
+      const eindHerhaling = document.getElementById("herhalingEindDatum").value;
       const notitie = document.getElementById("planNotitie").value.trim();
 
       if (!datum) return;
 
-      await push(planningRef, {
-        type,
-        datum,
-        eindDatum,
-        notitie,
-        status: "Gepland",
-        timestamp: Date.now()
-      });
+      const sessieDuurDagen = type === "Nachtdialyse" && eindDatumSessie >= datum
+        ? dagenVerschil(datum, eindDatumSessie)
+        : 0;
+
+      const datums = bouwHerhaalDatums(datum, herhaling, eindHerhaling);
+
+      for (const dIso of datums) {
+        const eindIso = type === "Nachtdialyse" ? voegDagenToe(dIso, sessieDuurDagen) : dIso;
+        await push(planningRef, {
+          type,
+          datum: dIso,
+          eindDatum: eindIso,
+          herhaling,
+          notitie,
+          status: "Gepland",
+          timestamp: Date.now()
+        });
+      }
 
       document.getElementById("planNotitie").value = "";
-      document.getElementById("planMelding").textContent = "Toegevoegd aan planning.";
-      setTimeout(() => { document.getElementById("planMelding").textContent = ""; }, 2500);
+      document.getElementById("planMelding").textContent =
+        datums.length > 1
+          ? `${datums.length} geplande sessies toegevoegd.`
+          : "Toegevoegd aan planning.";
+      setTimeout(() => { document.getElementById("planMelding").textContent = ""; }, 3000);
     };
 
     window.kiesPlan = function(id) {
@@ -448,10 +599,11 @@
         const isGedaan = p.status === "Afgerond";
         const dat = p.type === "Nachtdialyse" && p.eindDatum && p.eindDatum !== p.datum
           ? `${p.datum} → ${p.eindDatum}` : p.datum;
+        const herhLabel = p.herhaling && p.herhaling !== "Geen" ? ` · ${p.herhaling}` : "";
         return `
           <div class="plan-rij ${geselecteerdePlanId === p.id ? "actief" : ""}">
             <div>
-              <strong>${dat}</strong> — ${p.type}
+              <strong>${dat}</strong> — ${p.type}${herhLabel}
               <span class="status-tag ${isGedaan ? "gedaan" : ""}">${p.status || "Gepland"}</span>
               ${p.notitie ? `<div style="font-size:0.85rem;color:#94a3b8;">${p.notitie}</div>` : ""}
             </div>
