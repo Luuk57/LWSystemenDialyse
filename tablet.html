@@ -13,6 +13,20 @@
       color: #f8fafc;
     }
     .wrap { max-width: 1140px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    a.wissel {
+      color: #93c5fd;
+      text-decoration: none;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
     .top {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -58,7 +72,10 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>Dialyse Overzicht (Tablet)</h1>
+    <header>
+      <h1>Dialyse Overzicht (Tablet)</h1>
+      <a class="wissel" href="./telefoon.html">Naar Telefoon-invoer</a>
+    </header>
 
     <div class="top">
       <div class="kaart">
